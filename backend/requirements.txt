@@ -1,0 +1,10 @@
+# Backend dependencies (FastAPI service, RAG pipeline, agent). Grows as components are added.
+haystack-ai==3.6.0
+mongodb-atlas-haystack==5.0.0
+google-genai-haystack==8.0.3
+pymongo==4.20.3
+python-dotenv==1.2.4
+beautifulsoup4==4.15.0
+markdownify==1.2.4
+requests
+pytest

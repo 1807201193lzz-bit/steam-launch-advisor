@@ -1,0 +1,63 @@
+{
+  "base_url": "https://partner.steamgames.com/doc/",
+  "description": "Steamworks documentation pages relevant to planning an indie game launch on Steam. Category is stored as metadata and can be used to filter retrieval.",
+  "pages": [
+    {"path": "gettingstarted/appfee", "category": "policies"},
+    {"path": "gettingstarted/contentsurvey", "category": "policies"},
+    {"path": "gettingstarted/faq", "category": "policies"},
+
+    {"path": "store/pricing", "category": "pricing"},
+    {"path": "store/freetoplay", "category": "pricing"},
+    {"path": "marketing/discounts", "category": "pricing"},
+    {"path": "marketing/discounts/seasonalsales", "category": "pricing"},
+    {"path": "marketing/discounts/freeweekends", "category": "pricing"},
+    {"path": "store/prepurchase", "category": "pricing"},
+
+    {"path": "store/coming_soon", "category": "store_page"},
+    {"path": "store/page", "category": "store_page"},
+    {"path": "store/page/description", "category": "store_page"},
+    {"path": "store/assets", "category": "store_page"},
+    {"path": "store/assets/rules", "category": "store_page"},
+    {"path": "store/trailer", "category": "store_page"},
+    {"path": "store/tags", "category": "store_page"},
+    {"path": "store/reviews", "category": "store_page"},
+
+    {"path": "store/localization", "category": "localization"},
+    {"path": "store/localization/languages", "category": "localization"},
+    {"path": "store/china", "category": "localization"},
+
+    {"path": "store/releasing", "category": "release"},
+    {"path": "store/release_dates", "category": "release"},
+    {"path": "store/review_process", "category": "release"},
+    {"path": "store/testing", "category": "release"},
+    {"path": "store/earlyaccess", "category": "release"},
+    {"path": "store/application/demos", "category": "release"},
+    {"path": "features/playtest", "category": "release"},
+    {"path": "store/updates", "category": "release"},
+
+    {"path": "marketing/bestpractices", "category": "marketing"},
+    {"path": "marketing/visibility", "category": "marketing"},
+    {"path": "marketing/visibility/update_rounds", "category": "marketing"},
+    {"path": "marketing/wishlist", "category": "marketing"},
+    {"path": "marketing/followers", "category": "marketing"},
+    {"path": "marketing/curators", "category": "marketing"},
+    {"path": "marketing/event_tools", "category": "marketing"},
+    {"path": "marketing/tools", "category": "marketing"},
+    {"path": "marketing/tradingcards", "category": "marketing"},
+
+    {"path": "marketing/upcoming_events", "category": "events"},
+    {"path": "marketing/upcoming_events/nextfest", "category": "events"},
+    {"path": "marketing/upcoming_events/nextfest/tips", "category": "events"},
+    {"path": "marketing/upcoming_events/themed_sales", "category": "events"},
+
+    {"path": "features/achievements", "category": "features"},
+    {"path": "features/cloud", "category": "features"},
+    {"path": "features/workshop", "category": "features"},
+    {"path": "features/leaderboards", "category": "features"},
+    {"path": "features/remoteplay", "category": "features"},
+    {"path": "features/steam_controller/getting_started_for_devs", "category": "features"},
+    {"path": "features/families", "category": "features"},
+    {"path": "accessibility_features", "category": "features"},
+    {"path": "steamhardware/compat", "category": "features"}
+  ]
+}
