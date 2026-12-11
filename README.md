@@ -34,7 +34,10 @@ docs/           Planning notes, report drafts
 
 ## Dataset
 
-- Structured: *Steam Games Dataset* (Kaggle) — download link and instructions: TODO
+- Structured: *Steam Games Dataset* by Fronkon Games (MIT licence, 154,221 games, 46 columns).
+  Download `games.csv` (~526 MB) from
+  https://huggingface.co/datasets/FronkonGames/steam-games-dataset (also on Kaggle)
+  and place it at `data/raw/steam_games/games.csv`.
 - Documents: Steamworks documentation — sources listed in `docs_corpus/SOURCES.md` (TODO)
 
 ## Setup & run
