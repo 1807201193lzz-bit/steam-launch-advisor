@@ -142,6 +142,7 @@
     "release_month",
     "release_weekday",
     "is_q4_release",
+    "is_weekend_release",
     "required_age",
     "mature_content",
     "uses_ai",
