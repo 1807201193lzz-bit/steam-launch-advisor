@@ -62,6 +62,17 @@ cd backend
 | `GET /plans`, `GET /plans/{id}` | saved launch plans (MongoDB) |
 | `GET /plans/{id}/calendar.ics`, `GET /plans/{id}/report.pdf` | files created by the agent |
 
+## Frontend (local development)
+
+```powershell
+..\.venv\Scripts\python -m pip install -r frontend\requirements.txt
+..\.venv\Scripts\python -m streamlit run frontend\app.py      # http://localhost:8501 (backend must be running)
+```
+
+Pages: **Agent** (chat, step trace, confirm / reject, downloads), **Evaluate a game** (form → prediction +
+SHAP chart), **Ask about Steam rules** (RAG answers with citations), **Saved plans** (MongoDB history).
+The frontend only talks to the backend over HTTP (`BACKEND_URL`).
+
 ## Setup & run (Docker)
 
 TODO (Docker Compose instructions will be added).

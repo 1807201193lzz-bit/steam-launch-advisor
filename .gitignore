@@ -32,3 +32,6 @@ Thumbs.db
 
 # local copies of helper scripts used to build the notebook
 .scratch_backup/
+
+# local editor / assistant settings
+.claude/

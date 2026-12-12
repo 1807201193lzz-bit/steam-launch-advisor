@@ -1,0 +1,4 @@
+# Frontend dependencies (Streamlit UI; talks to the backend over HTTP only)
+streamlit==1.68.0
+requests==2.34.2
+pandas==2.2.3

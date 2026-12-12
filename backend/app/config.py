@@ -20,6 +20,7 @@ class Settings:
     mongodb_uri: str = os.getenv("MONGODB_URI", "mongodb://localhost:27017/?directConnection=true")
     mongodb_db: str = os.getenv("MONGODB_DB", "steam_advisor")
     chat_model: str = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.5-flash-lite")
+    fallback_chat_model: str = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash")   # "" disables it
     embed_model: str = os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001")
     embed_dim: int = int(os.getenv("EMBED_DIM", "768"))
     # RAG defaults (chosen in the evaluation, see backend/eval)

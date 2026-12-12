@@ -375,7 +375,8 @@ def fallback_plan(state: AgentState) -> dict:
                 f"the success chance (impact {f['impact']:+.2f}).",
                 "what_to_do": "Review the linked Steamworks guidance and adjust this before launch.",
                 "sources": by_reason.get(f["label"], [])} for f in pred["top_negative_factors"][:4]]
-    return {"headline": f"{pred['risk_level'].capitalize()}-risk launch: focus on the weakest factors",
+    outlook = {"high": "Good outlook", "moderate": "Mixed outlook", "low": "Weak outlook"}[pred["risk_level"]]
+    return {"headline": f"{outlook}: strengthen the weakest factors before launch",
             "summary": f"Predicted success probability {pred['success_probability']:.0%}. "
                        "This plan was generated from the model's factors because the language model was unavailable.",
             "actions": actions}
