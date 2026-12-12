@@ -38,9 +38,27 @@ docs/           Planning notes, report drafts
   Download `games.csv` (~526 MB) from
   https://huggingface.co/datasets/FronkonGames/steam-games-dataset (also on Kaggle)
   and place it at `data/raw/steam_games/games.csv`.
-- Documents: Steamworks documentation — sources listed in `docs_corpus/SOURCES.md` (TODO)
+- Documents: 50 Steamworks documentation pages, listed in `docs_corpus/SOURCES.md`.
 
-## Setup & run
+## Backend API (local development)
+
+```powershell
+cd backend
+..\.venv\Scripts\python -m pip install -r requirements.txt
+..\.venv\Scripts\python -m uvicorn app.main:app --reload     # API docs: http://localhost:8000/docs
+..\.venv\Scripts\python -m pytest tests                       # offline tests
+```
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | service status |
+| `GET /options` | genres, Steam features, languages and segments the model knows |
+| `GET /model/info` | model version, threshold, risk bands, test metrics |
+| `POST /predict` | calibrated success probability, risk level, segment, top SHAP factors |
+| `POST /rag/ask` | answer from the Steamworks docs with `[n]` citations (or a refusal) |
+| `POST /rag/search` | retrieval only: most relevant documentation excerpts |
+
+## Setup & run (Docker)
 
 TODO (Docker Compose instructions will be added).
 

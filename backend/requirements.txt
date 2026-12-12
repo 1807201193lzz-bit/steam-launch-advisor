@@ -1,4 +1,14 @@
 # Backend dependencies (FastAPI service, RAG pipeline, agent). Grows as components are added.
+# API
+fastapi==0.128.0
+uvicorn[standard]==0.40.0
+# Model serving (same versions the notebook trained with; joblib files depend on them)
+scikit-learn==1.6.1
+lightgbm==4.5.0
+pandas==2.2.3
+numpy==2.1.3
+joblib==1.4.2
+# RAG
 haystack-ai==3.6.0
 mongodb-atlas-haystack==5.0.0
 google-genai-haystack==8.0.3
@@ -7,4 +17,6 @@ python-dotenv==1.2.4
 beautifulsoup4==4.15.0
 markdownify==1.2.4
 requests
+# Tests
 pytest
+httpx
