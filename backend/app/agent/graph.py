@@ -1,0 +1,457 @@
+"""The launch advisor agent, built as a LangGraph state graph.
+
+    user message
+      -> understand (LLM: intent + game details from the message)
+           |-- docs question ------------> answer_docs (RAG with citations) ------------------> end
+           |-- other --------------------> small_talk ---------------------------------------> end
+           '-- evaluate game -> check_info -- details missing --> ask_user (asks back) -------> end
+                                  | complete
+                                  v
+                          predict (model + SHAP + similar games)
+                                  v
+                          research (one documentation search per negative SHAP factor)
+                                  v
+                          draft_plan (LLM; risk-dependent: fix risks vs. optimise launch)
+                                  v
+                          approval  <-- pauses here (human in the loop) until the user confirms
+                           | approved                       | rejected
+                           v                                v
+                          execute: save_launch_plan,       end
+                          create_launch_calendar, generate_pdf_report
+
+The conversation state (game details collected so far, the pending plan) is kept per thread_id by a
+LangGraph checkpointer, so a user can answer a follow-up question and the agent continues where it was.
+Every node appends to `trace` (tool, input, output, time), which the API returns and stores in MongoDB.
+"""
+from __future__ import annotations
+
+import operator
+import time
+import uuid
+from dataclasses import dataclass
+from datetime import date
+from typing import Annotated, Any, Callable, Literal, TypedDict
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+from pydantic import BaseModel, Field, ValidationError
+
+from app.agent.actions import calendar_ics, launch_milestones, report_pdf, research_queries
+from app.db import Store, now_iso
+from app.schemas import GameInput
+
+REQUIRED = {"genres": "the genres (e.g. Indie, Strategy, RPG)", "price": "the launch price in USD (0 if free)",
+            "release_date": "the planned release date in the future (a month is enough)"}
+QUESTIONS = {**REQUIRED, "platforms": "at least one platform (Windows, macOS or Linux)"}
+
+
+# ---------------------------------------------------------------- LLM output schemas
+class GameDraft(BaseModel):
+    """Game details mentioned in the user's latest message (null = not mentioned)."""
+    name: str | None = None
+    price: float | None = None
+    release_date: str | None = Field(None, description="YYYY-MM-DD")
+    genres: list[str] | None = None
+    categories: list[str] | None = None
+    languages: list[str] | None = None
+    audio_languages: list[str] | None = None
+    windows: bool | None = None
+    mac: bool | None = None
+    linux: bool | None = None
+    achievements: int | None = None
+    screenshots: int | None = None
+    description_length: int | None = None
+    developer_prior_games: int | None = None
+    publisher_prior_games: int | None = None
+    self_published: bool | None = None
+    mature_content: bool | None = None
+    uses_ai: bool | None = None
+
+
+class Understanding(BaseModel):
+    intent: Literal["docs_question", "evaluate_game", "other"]
+    docs_question: str | None = Field(None, description="the question rewritten to stand alone, for docs_question")
+    game: GameDraft = Field(default_factory=GameDraft)
+
+
+class PlanAction(BaseModel):
+    title: str
+    why: str = Field(description="which prediction factor or rule this addresses")
+    what_to_do: str
+    sources: list[int] = Field(default_factory=list, description="numbers of the excerpts used")
+
+
+class PlanDraft(BaseModel):
+    headline: str
+    summary: str
+    actions: list[PlanAction]
+
+
+# ---------------------------------------------------------------- state
+class AgentState(TypedDict, total=False):
+    messages: Annotated[list[dict], operator.add]
+    game: dict[str, Any]
+    intent: str
+    question: str
+    missing: list[str]
+    assumed: list[str]
+    prediction: dict[str, Any]
+    similar: list[dict]
+    sources: list[dict]
+    milestones: list[dict]
+    plan: dict[str, Any]
+    plan_id: str
+    reply: str
+    status: str
+    trace: Annotated[list[dict], operator.add]
+
+
+@dataclass
+class AgentDeps:
+    llm: Callable[[str, str, type[BaseModel]], BaseModel]   # (system, prompt, schema) -> parsed object
+    predictor: Any                                          # SuccessPredictor
+    similar: Any                                            # SimilarGames
+    rag: Callable[[], Any]                                  # returns a RAGService (created lazily)
+    store: Store
+    today: Callable[[], date] = date.today
+
+
+def step(name: str, tool: str | None, inp: Any, out: Any, started: float, error: str | None = None) -> dict:
+    return {"step": name, "tool": tool, "input": inp, "output": out, "ms": int((time.time() - started) * 1000),
+            **({"error": error} if error else {})}
+
+
+# ---------------------------------------------------------------- prompts
+UNDERSTAND_SYSTEM = """You are the front desk of a Steam launch advisor for indie game developers.
+Classify the user's latest message and extract game details.
+
+intent:
+- docs_question: a general question about Steam rules, Steamworks, store pages, pricing rules, events,
+  localization, release process, that does not need an evaluation of the user's own game
+- evaluate_game: the user describes their game, asks for a prediction, evaluation or launch plan, or answers
+  a question the assistant asked about their game
+- other: greetings or anything unrelated
+
+game: only details stated in the LATEST message (leave others null). Rules:
+- genres: map the description to these Steam genres only: {genres}. A small independent game is usually "Indie".
+  Examples: roguelike deckbuilder -> Indie, Strategy; farming sim -> Indie, Simulation, Casual.
+- categories: only from: {categories}
+- languages: Steam language names such as English, Simplified Chinese, German, French, Japanese,
+  Spanish - Spain, Portuguese - Brazil, Russian, Korean, Traditional Chinese, Polish, Italian
+- release_date: YYYY-MM-DD. Today is {today}. If only a month is given use the 15th; without a year use
+  the next such month in the future.
+- price in USD; "free" means 0. Platforms: set windows/mac/linux only if mentioned."""
+
+PLAN_SYSTEM = """You are a Steam launch consultant. Write a concrete launch plan for an indie game.
+Use the model's prediction and factors to decide what matters, and use ONLY the numbered Steamworks
+documentation excerpts for any Steam rule, number or process. Put the numbers of the excerpts an action
+relies on in its `sources`. Never invent rules, fees, dates or statistics. Write 4 to 6 actions, most
+important first, each tied to a factor or rule. Plain, practical English; at most about 60 words per action."""
+
+BRANCH_INSTRUCTIONS = {
+    "high": "The model predicts SUCCESS. Write an OPTIMISATION plan: protect the strengths, maximise launch "
+            "visibility and conversion, and fix the remaining weak factors.",
+    "moderate": "The prediction is BETWEEN the average success rate and the success threshold. Write a plan "
+                "that fixes the weakest factors first and builds wishlists before launch.",
+    "low": "The prediction is BELOW the average success rate. Write a RISK REMEDIATION plan: fix the factors "
+           "pulling the prediction down before launch, and consider moving the release date if needed.",
+}
+
+
+def build_graph(deps: AgentDeps) -> StateGraph:
+    predictor = deps.predictor
+    cfg = predictor.cfg
+
+    # ------------------------------------------------------------ nodes
+    def understand(state: AgentState) -> dict:
+        t0 = time.time()
+        message = state["messages"][-1]["content"]
+        last_assistant = next((m["content"] for m in reversed(state["messages"][:-1]) if m["role"] == "assistant"), "")
+        system = UNDERSTAND_SYSTEM.format(genres=", ".join(cfg.genre_vocab), categories=", ".join(cfg.category_vocab),
+                                          today=deps.today().isoformat())
+        prompt = (f"Game details known so far: {state.get('game') or {}}\n"
+                  f"Assistant's previous message: {last_assistant[:600]}\n\nUser's latest message: {message}")
+        try:
+            result: Understanding = deps.llm(system, prompt, Understanding)
+        except Exception as exc:
+            return {"intent": "error", "trace": [step("understand", "llm", message, None, t0, repr(exc))]}
+        found = {k: v for k, v in result.game.model_dump().items() if v not in (None, [], "")}
+        game = {**(state.get("game") or {}), **found}
+        return {"intent": result.intent, "question": result.docs_question or message, "game": game,
+                "trace": [step("understand", "llm", message, {"intent": result.intent, "extracted": found}, t0)]}
+
+    def route_intent(state: AgentState) -> str:
+        return {"docs_question": "answer_docs", "evaluate_game": "check_info"}.get(state["intent"], "small_talk")
+
+    def answer_docs(state: AgentState) -> dict:
+        t0 = time.time()
+        try:
+            answer = deps.rag().ask(state["question"])
+        except Exception as exc:
+            reply = "Sorry, the documentation search is not available right now. Please try again later."
+            return {"reply": reply, "status": "error", "messages": [{"role": "assistant", "content": reply}],
+                    "trace": [step("answer_docs", "search_steam_docs", state["question"], None, t0, repr(exc))]}
+        reply = answer.answer
+        if answer.cited:
+            reply += "\n\nSources:\n" + "\n".join(f"[{s.number}] {s.title} ({s.section}): {s.url}" for s in answer.cited)
+        out = {"refused": answer.refused, "cited": [s.url for s in answer.cited]}
+        return {"reply": reply, "status": "answered", "sources": [s.as_dict() for s in answer.cited],
+                "messages": [{"role": "assistant", "content": reply}],
+                "trace": [step("answer_docs", "search_steam_docs", state["question"], out, t0)]}
+
+    def small_talk(state: AgentState) -> dict:
+        if state.get("intent") == "error":
+            reply = "Sorry, I could not process that message (the language model did not respond). Please try again."
+        else:
+            reply = ("I help indie developers plan a Steam launch. Describe your game (genres, price, planned "
+                     "release month, languages, platforms) and I will estimate its chance of success, look up the "
+                     "relevant Steamworks rules and draft a launch plan. You can also ask me any question about "
+                     "Steam's publishing rules.")
+        return {"reply": reply, "status": "answered" if state.get("intent") != "error" else "error",
+                "messages": [{"role": "assistant", "content": reply}]}
+
+    def check_info(state: AgentState) -> dict:
+        t0 = time.time()
+        game = dict(state.get("game") or {})
+        missing = [k for k in REQUIRED if not game.get(k)]
+        if not missing:
+            try:
+                if date.fromisoformat(game["release_date"]) <= deps.today():
+                    missing.append("release_date")
+                    game.pop("release_date")
+                GameInput(**{k: v for k, v in game.items() if k != "name"})
+            except (ValueError, ValidationError) as exc:
+                bad = ({str(e["loc"][0]) if e["loc"] else "platforms" for e in exc.errors()}
+                       if isinstance(exc, ValidationError) else {"release_date"})
+                missing += [b for b in bad if b not in missing]
+                for b in bad:
+                    for key in (("windows", "mac", "linux") if b == "platforms" else (b,)):
+                        game.pop(key, None)
+        assumed = [k for k in ("languages", "categories", "achievements", "screenshots", "description_length",
+                               "developer_prior_games", "self_published") if k not in game]
+        return {"game": game, "missing": missing, "assumed": assumed,
+                "trace": [step("check_info", None, sorted(game), {"missing": missing, "assumed_defaults": assumed}, t0)]}
+
+    def route_info(state: AgentState) -> str:
+        return "ask_user" if state["missing"] else "predict"
+
+    def ask_user(state: AgentState) -> dict:
+        wanted = [QUESTIONS.get(m, m.replace("_", " ")) for m in state["missing"]]
+        reply = ("To estimate your game's chance of success I still need " + "; ".join(wanted) + ". "
+                 "If you can, also tell me the languages, platforms, number of achievements and whether you have a "
+                 "publisher, which makes the estimate more accurate.")
+        return {"reply": reply, "status": "needs_info", "messages": [{"role": "assistant", "content": reply}]}
+
+    def predict(state: AgentState) -> dict:
+        t0 = time.time()
+        game_input = GameInput(**{k: v for k, v in state["game"].items() if k != "name"})
+        raw = game_input.to_raw()
+        prediction = predictor.predict_payload(raw)
+        trace = [step("predict", "predict_game_success", game_input.model_dump(mode="json"),
+                      {k: prediction[k] for k in ("success_probability", "risk_level", "segment")}, t0)]
+        t1 = time.time()
+        similar = deps.similar.find(predictor.features(raw))
+        trace.append(step("similar", "find_similar_games", prediction["segment"]["name"],
+                          [g["name"] for g in similar], t1))
+        return {"prediction": prediction, "similar": similar,
+                "milestones": launch_milestones(game_input.release_date, deps.today()), "trace": trace}
+
+    def research(state: AgentState) -> dict:
+        prediction = state["prediction"]
+        queries = research_queries(prediction["top_negative_factors"], prediction["risk_level"])
+        sources: list[dict] = []
+        trace: list[dict] = []
+        for q in queries:
+            t0 = time.time()
+            try:
+                found = deps.rag().retrieve(q["question"], top_k=2, category=q["category"])
+            except Exception as exc:
+                trace.append(step("research", "search_steam_docs", q, None, t0, repr(exc)))
+                continue
+            for s in found:
+                if any(x["url"] == s.url and x["section"] == s.section for x in sources):
+                    continue
+                sources.append({"number": len(sources) + 1, "title": s.title, "section": s.section, "url": s.url,
+                                "content": s.content, "query": q["question"], "because": q["because"]})
+            trace.append(step("research", "search_steam_docs", q,
+                              [f"{s.title} > {s.section}" for s in found], t0))
+        return {"sources": sources, "trace": trace}
+
+    def draft_plan(state: AgentState) -> dict:
+        t0 = time.time()
+        pred, game = state["prediction"], state["game"]
+        excerpts = "\n\n".join(f"[{s['number']}] {s['title']} > {s['section']} (searched because: {s['because']})\n"
+                               f"{s['content'][:900]}" for s in state["sources"]) or "(no excerpts available)"
+        factors = "\n".join(f"- {'+' if f['impact'] > 0 else '-'} {f['label']} = {f['value']} (impact {f['impact']:+.2f})"
+                            for f in pred["top_negative_factors"] + pred["top_positive_factors"])
+        similar = "\n".join(f"- {g['name']} ({g['release_year']}, ${g['price']}, {g['languages']} languages, "
+                            f"{g['reviews']} reviews)" for g in state["similar"])
+        timeline = "\n".join(f"- {m['date']}: {m['title']}" for m in state["milestones"])
+        prompt = (f"{BRANCH_INSTRUCTIONS[pred['risk_level']]}\n\nGame: {game}\n"
+                  f"Predicted success probability: {pred['success_probability']:.0%} (2023 average "
+                  f"{pred['recent_base_rate']:.0%}, success threshold {pred['decision_threshold']:.0%}); "
+                  f"market segment: {pred['segment']['name']}\n\nModel factors (SHAP):\n{factors}\n\n"
+                  f"Comparable successful games:\n{similar}\n\nTimeline already planned:\n{timeline}\n\n"
+                  f"Steamworks excerpts:\n{excerpts}")
+        try:
+            draft: PlanDraft = deps.llm(PLAN_SYSTEM, prompt, PlanDraft)
+            plan = draft.model_dump()
+            valid = {s["number"] for s in state["sources"]}
+            for action in plan["actions"]:
+                action["sources"] = [n for n in action["sources"] if n in valid]
+            trace = [step("draft_plan", "llm", f"{len(state['sources'])} excerpts, branch {pred['risk_level']}",
+                          {"headline": plan["headline"], "actions": [a["title"] for a in plan["actions"]]}, t0)]
+        except Exception as exc:      # degrade: a rule-based plan from the factors and excerpts
+            plan = fallback_plan(state)
+            trace = [step("draft_plan", "llm", "plan generation", "used rule-based fallback plan", t0, repr(exc))]
+        reply = format_plan_reply(state, plan)
+        return {"plan": plan, "reply": reply, "status": "awaiting_confirmation",
+                "messages": [{"role": "assistant", "content": reply}], "trace": trace}
+
+    def approval(state: AgentState) -> dict:
+        decision = interrupt({"question": "Save this launch plan, create the calendar and the PDF report?",
+                              "plan": state["plan"]})
+        approved = bool(decision.get("approve")) if isinstance(decision, dict) else bool(decision)
+        if approved:
+            return {"status": "approved"}
+        reply = "Okay, I did not save the plan. Tell me what to change (for example a new price or release date)."
+        return {"status": "rejected", "reply": reply, "messages": [{"role": "assistant", "content": reply}]}
+
+    def route_approval(state: AgentState) -> str:
+        return "execute" if state["status"] == "approved" else END
+
+    def execute(state: AgentState) -> dict:
+        trace = []
+        game = state["game"]
+        plan_id = uuid.uuid4().hex[:12]
+        record = {"id": plan_id, "game_name": game.get("name") or "Untitled game", "created_at": now_iso(),
+                  "game": GameInput(**{k: v for k, v in game.items() if k != "name"}).model_dump(mode="json"),
+                  "prediction": state["prediction"], "plan": state["plan"], "milestones": state["milestones"],
+                  "similar_games": state["similar"],
+                  "sources": [{k: s[k] for k in ("number", "title", "section", "url")} for s in state["sources"]]}
+        t0 = time.time()
+        deps.store.save_plan(record)
+        trace.append(step("execute", "save_launch_plan", record["game_name"], {"plan_id": plan_id}, t0))
+        t0 = time.time()
+        ics = calendar_ics(plan_id, record["game_name"], record["milestones"])
+        trace.append(step("execute", "create_launch_calendar", f"{len(record['milestones'])} milestones",
+                          f"{len(ics)} bytes", t0))
+        t0 = time.time()
+        pdf = report_pdf(record)
+        trace.append(step("execute", "generate_pdf_report", plan_id, f"{len(pdf)} bytes", t0))
+        deps.store.update_plan(plan_id, {"calendar_ics": ics, "report_pdf": pdf})
+        reply = (f"Saved the launch plan (id {plan_id}). Calendar: /plans/{plan_id}/calendar.ics  "
+                 f"PDF report: /plans/{plan_id}/report.pdf")
+        return {"plan_id": plan_id, "status": "saved", "reply": reply,
+                "messages": [{"role": "assistant", "content": reply}], "trace": trace}
+
+    # ------------------------------------------------------------ wiring
+    graph = StateGraph(AgentState)
+    for name, fn in [("understand", understand), ("answer_docs", answer_docs), ("small_talk", small_talk),
+                     ("check_info", check_info), ("ask_user", ask_user), ("predict", predict),
+                     ("research", research), ("draft_plan", draft_plan), ("approval", approval),
+                     ("execute", execute)]:
+        graph.add_node(name, fn)
+    graph.add_edge(START, "understand")
+    graph.add_conditional_edges("understand", route_intent, ["answer_docs", "check_info", "small_talk"])
+    graph.add_conditional_edges("check_info", route_info, ["ask_user", "predict"])
+    graph.add_edge("predict", "research")
+    graph.add_edge("research", "draft_plan")
+    graph.add_edge("draft_plan", "approval")
+    graph.add_conditional_edges("approval", route_approval, ["execute", END])
+    for name in ("answer_docs", "small_talk", "ask_user", "execute"):
+        graph.add_edge(name, END)
+    return graph
+
+
+# ---------------------------------------------------------------- formatting and fallback
+def fallback_plan(state: AgentState) -> dict:
+    pred = state["prediction"]
+    by_reason: dict[str, list[int]] = {}
+    for s in state["sources"]:
+        by_reason.setdefault(s["because"], []).append(s["number"])
+    actions = [{"title": f"Improve: {f['label']}", "why": f"The model rates {f['label']} = {f['value']} as lowering "
+                f"the success chance (impact {f['impact']:+.2f}).",
+                "what_to_do": "Review the linked Steamworks guidance and adjust this before launch.",
+                "sources": by_reason.get(f["label"], [])} for f in pred["top_negative_factors"][:4]]
+    return {"headline": f"{pred['risk_level'].capitalize()}-risk launch: focus on the weakest factors",
+            "summary": f"Predicted success probability {pred['success_probability']:.0%}. "
+                       "This plan was generated from the model's factors because the language model was unavailable.",
+            "actions": actions}
+
+
+def format_plan_reply(state: AgentState, plan: dict) -> str:
+    pred = state["prediction"]
+    lines = [f"**Predicted success probability: {pred['success_probability']:.0%}** "
+             f"(risk level {pred['risk_level']}; {pred['recent_base_rate']:.0%} of 2023 releases succeeded). "
+             f"Market segment: {pred['segment']['name']}.",
+             "", "Lowering the chance: " + ", ".join(f"{f['label']} = {f['value']}" for f in pred["top_negative_factors"][:3]),
+             "Raising the chance: " + ", ".join(f"{f['label']} = {f['value']}" for f in pred["top_positive_factors"][:3])]
+    if state.get("assumed"):
+        lines.append("Assumed defaults for: " + ", ".join(a.replace("_", " ") for a in state["assumed"]) + ".")
+    lines += ["", f"### {plan['headline']}", plan["summary"], ""]
+    for i, a in enumerate(plan["actions"], 1):
+        refs = "".join(f"[{n}]" for n in a["sources"])
+        lines.append(f"{i}. **{a['title']}** {refs}: {a['what_to_do']} _(Why: {a['why']})_")
+    lines += ["", "**Timeline**"] + [f"- {m['date']}: {m['title']}" for m in state["milestones"]]
+    if state["sources"]:
+        lines += ["", "**Sources**"] + [f"[{s['number']}] {s['title']} > {s['section']}: {s['url']}" for s in state["sources"]]
+    lines += ["", "Shall I save this plan and create the calendar (.ics) and the PDF report?"]
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- public interface
+class LaunchAgent:
+    def __init__(self, deps: AgentDeps, checkpointer=None):
+        self.deps = deps
+        self.graph = build_graph(deps).compile(checkpointer=checkpointer or InMemorySaver())
+
+    def _config(self, thread_id: str) -> dict:
+        return {"configurable": {"thread_id": thread_id}}
+
+    def pending_confirmation(self, thread_id: str) -> bool:
+        return bool(self.graph.get_state(self._config(thread_id)).next)
+
+    def chat(self, thread_id: str, message: str) -> dict:
+        config = self._config(thread_id)
+        if self.pending_confirmation(thread_id):
+            result = self._result(thread_id, 0)
+            result["reply"] = "Please confirm or reject the plan above first."
+            result["trace"] = []
+            return result
+        before = len(self.graph.get_state(config).values.get("trace", []))
+        self.graph.invoke({"messages": [{"role": "user", "content": message}]}, config)
+        return self._finish(thread_id, before, message)
+
+    def confirm(self, thread_id: str, approve: bool) -> dict:
+        if not self.pending_confirmation(thread_id):
+            raise LookupError("no plan is waiting for confirmation in this conversation")
+        before = len(self.graph.get_state(self._config(thread_id)).values.get("trace", []))
+        self.graph.invoke(Command(resume={"approve": approve}), self._config(thread_id))
+        return self._finish(thread_id, before, "approve" if approve else "reject")
+
+    def _result(self, thread_id: str, trace_from: int) -> dict:
+        values = self.graph.get_state(self._config(thread_id)).values
+        status = values.get("status")
+        result = {"thread_id": thread_id, "status": status, "reply": values.get("reply", ""),
+                  "trace": values.get("trace", [])[trace_from:]}
+        if status in ("awaiting_confirmation", "approved", "saved", "rejected"):
+            result.update(prediction=values.get("prediction"), plan=values.get("plan"),
+                          milestones=values.get("milestones"), similar_games=values.get("similar"),
+                          sources=[{k: s[k] for k in ("number", "title", "section", "url")}
+                                   for s in values.get("sources", [])])
+        elif status == "answered":
+            result["sources"] = values.get("sources", []) if values.get("intent") == "docs_question" else []
+        if status == "saved":
+            result["plan_id"] = values.get("plan_id")
+        return result
+
+    def _finish(self, thread_id: str, trace_from: int, message: str) -> dict:
+        result = self._result(thread_id, trace_from)
+        try:
+            self.deps.store.log_run({"thread_id": thread_id, "created_at": now_iso(), "message": message,
+                                     "status": result["status"], "reply": result["reply"], "trace": result["trace"]})
+        except Exception:
+            pass   # a logging failure must not break the conversation
+        return result

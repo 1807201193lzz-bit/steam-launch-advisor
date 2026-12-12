@@ -96,3 +96,27 @@ class AskOut(BaseModel):
 class SearchOut(BaseModel):
     query: str
     results: list[SourceOut]
+
+
+class AgentChatInput(BaseModel):
+    message: str = Field(min_length=1, max_length=4000,
+                         examples=["Pixel-art roguelike deckbuilder, $19.99, English only, release in October"])
+    thread_id: str | None = Field(None, max_length=64, description="omit to start a new conversation")
+
+
+class AgentConfirmInput(BaseModel):
+    thread_id: str = Field(max_length=64)
+    approve: bool
+
+
+class AgentOut(BaseModel):
+    thread_id: str
+    status: str | None
+    reply: str
+    trace: list[dict[str, Any]]
+    prediction: dict[str, Any] | None = None
+    plan: dict[str, Any] | None = None
+    milestones: list[dict[str, Any]] | None = None
+    similar_games: list[dict[str, Any]] | None = None
+    sources: list[dict[str, Any]] | None = None
+    plan_id: str | None = None

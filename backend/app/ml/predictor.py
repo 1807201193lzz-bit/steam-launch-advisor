@@ -143,6 +143,16 @@ class SuccessPredictor:
                           segment_id=segment, segment_name=self.cfg.segment_names[segment],
                           top_positive=positive, top_negative=negative, warnings=self.input_warnings(game))
 
+    def predict_payload(self, game: dict[str, Any], top_k: int = 5) -> dict[str, Any]:
+        """The prediction as a plain dict (the /predict response and the agent's tool output)."""
+        r = self.predict(game, top_k)
+        return {"success_probability": round(r.probability, 4), "risk_level": r.risk_level,
+                "predicted_success": r.predicted_success, "decision_threshold": self.threshold,
+                "recent_base_rate": self.base_rate, "segment": {"id": r.segment_id, "name": r.segment_name},
+                "top_positive_factors": [f.as_dict() for f in r.top_positive],
+                "top_negative_factors": [f.as_dict() for f in r.top_negative],
+                "warnings": r.warnings, "model_version": self.meta["version"]}
+
     def model_info(self) -> dict[str, Any]:
         keys = ("model_name", "version", "trained_on", "target", "decision_threshold", "recent_base_rate",
                 "risk_bands", "metrics")

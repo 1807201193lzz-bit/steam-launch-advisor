@@ -57,6 +57,10 @@ cd backend
 | `POST /predict` | calibrated success probability, risk level, segment, top SHAP factors |
 | `POST /rag/ask` | answer from the Steamworks docs with `[n]` citations (or a refusal) |
 | `POST /rag/search` | retrieval only: most relevant documentation excerpts |
+| `POST /agent/chat` | agent conversation turn (keep `thread_id` to continue); may ask back for missing details |
+| `POST /agent/confirm` | human-in-the-loop approval: save the plan, create the `.ics` calendar and the PDF report |
+| `GET /plans`, `GET /plans/{id}` | saved launch plans (MongoDB) |
+| `GET /plans/{id}/calendar.ics`, `GET /plans/{id}/report.pdf` | files created by the agent |
 
 ## Setup & run (Docker)
 
