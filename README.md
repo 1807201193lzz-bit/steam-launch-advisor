@@ -75,8 +75,26 @@ The frontend only talks to the backend over HTTP (`BACKEND_URL`).
 
 ## Setup & run (Docker)
 
-TODO (Docker Compose instructions will be added).
+The images are public on Docker Hub, so no build is needed:
+`leizhz/steam-advisor-backend:1.0.0` and `leizhz/steam-advisor-frontend:1.0.0`.
 
-1. Copy `.env.example` to `.env` and fill in your API key.
-2. `docker compose up -d`
-3. Frontend: http://localhost:8501 · Backend docs: http://localhost:8000/docs
+1. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` (a free key from https://aistudio.google.com).
+   Keys are only read from the environment; they are never stored in the images.
+2. `docker compose up -d`  (first start: about 1–2 minutes)
+3. Frontend: http://localhost:8501 · Backend API docs: http://localhost:8000/docs
+4. Stop with `docker compose down` (add `-v` to also delete the database volume).
+
+| Container | Image | Role |
+|---|---|---|
+| `mongodb` | `mongodb/mongodb-atlas-local:8` | plans, agent runs and the documentation vectors (vector search) |
+| `backend` | `leizhz/steam-advisor-backend` | FastAPI: model, RAG, agent; on start it loads the pre-computed documentation embeddings from `backend/seed/` into MongoDB (no embedding API calls) |
+| `frontend` | `leizhz/steam-advisor-frontend` | Streamlit UI, talks to the backend over HTTP |
+
+Without a Gemini key the prediction page still works; the agent and the rules Q&A need the key.
+To use MongoDB Atlas instead of the bundled database, set `COMPOSE_MONGODB_URI` in `.env`.
+
+Build the images from source instead of pulling them:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.build.yml build
+```

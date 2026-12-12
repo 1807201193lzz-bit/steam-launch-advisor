@@ -1,0 +1,53 @@
+# Steam Indie Launch Advisor: runs the whole system from the published Docker Hub images.
+#
+#   1. copy .env.example to .env and set GEMINI_API_KEY (your own key from https://aistudio.google.com)
+#   2. docker compose up -d
+#   3. open http://localhost:8501   (API docs: http://localhost:8000/docs)
+#
+# MongoDB runs in its own container (mongodb-atlas-local supports vector search). On first start the
+# backend loads the pre-computed documentation vectors into it, so no database setup is needed.
+# To use MongoDB Atlas instead, set COMPOSE_MONGODB_URI in .env.
+name: steam-launch-advisor
+
+services:
+  mongodb:
+    image: mongodb/mongodb-atlas-local:8
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/runner", "healthcheck"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  backend:
+    image: leizhz/steam-advisor-backend:1.0.0
+    restart: unless-stopped
+    env_file:
+      - path: .env               # GEMINI_API_KEY and optional model settings; never baked into the image
+        required: false
+    environment:
+      MONGODB_URI: ${COMPOSE_MONGODB_URI:-mongodb://mongodb:27017/?directConnection=true}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    image: leizhz/steam-advisor-frontend:1.0.0
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8501:8501"
+
+volumes:
+  mongo-data:
+  mongo-config:
