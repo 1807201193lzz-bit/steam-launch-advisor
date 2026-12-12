@@ -1,0 +1,2465 @@
+{
+  "meta": {
+    "chat_model": "gemini-3.5-flash-lite",
+    "judge_model": "gemini-3.8-flash",
+    "embed_model": "gemini-embedding-001",
+    "embed_dim": 768,
+    "n_questions": 20
+  },
+  "generation": {
+    "w200_o30_k5": {
+      "metrics": {
+        "answer_correctness": 0.941,
+        "faithfulness": 1.0,
+        "fully_faithful_answers": 1.0,
+        "citation_precision": 0.841,
+        "answers_with_citations": 0.941,
+        "correct_refusals": "3/3",
+        "false_refusals": "0/17",
+        "mean_latency_s": 2.6
+      },
+      "rows": [
+        {
+          "id": "Q01",
+          "answerable": true,
+          "refused": false,
+          "answer": "To put a new game on Steam, you must pay a $100 USD (or equivalent) fee for each new app you wish to distribute [1]. This Steam Direct Fee can be paid using any payment method supported by Steam in your country, except for Steam wallet funds [4].",
+          "latency_s": 1.8,
+          "cited": [
+            {
+              "title": "Steam Direct Fee",
+              "section": "Overview",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            },
+            {
+              "title": "Steam Direct Fee",
+              "section": "Purchasing And Activating App Credit",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q02",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, the Steam Direct fee is recoupable in the payment made after your product achieves at least $1,000.00 in Adjusted Gross Revenue from Steam Store or in-app purchases [1]. The fee itself is not refundable, but the recoupment will appear as a separate line item in your monthly report [1]. However, this repayment may be withheld if the deposit payment is charged-back, refunded, or identified as fraudulent [1].",
+          "latency_s": 0.7,
+          "cited": [
+            {
+              "title": "Steam Direct Fee",
+              "section": "Recouping The Steam Direct Fee",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q03",
+          "answerable": true,
+          "refused": false,
+          "answer": "You must have your Coming Soon page up for at least two weeks before releasing your new product.",
+          "latency_s": 0.7,
+          "cited": [],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q04",
+          "answerable": true,
+          "refused": false,
+          "answer": "You can change your release date up to two weeks prior to your specified date [1]. Once you enter that two-week window, your game begins appearing more in upcoming releases lists, and after this visibility starts, you can no longer adjust your release date [1][2].",
+          "latency_s": 1.0,
+          "cited": [
+            {
+              "title": "Release Dates",
+              "section": "Frequently Asked Questions",
+              "url": "https://partner.steamgames.com/doc/store/release_dates"
+            },
+            {
+              "title": "Release Dates",
+              "section": "Frequently Asked Questions",
+              "url": "https://partner.steamgames.com/doc/store/release_dates"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q05",
+          "answerable": true,
+          "refused": false,
+          "answer": "You should submit your store page for review at least 7 business days (or 7 days) before you want it live [1][2][3]. This allows time for any changes requested by reviewers [1][3].",
+          "latency_s": 1.1,
+          "cited": [
+            {
+              "title": "Review Process",
+              "section": "Planned Release Date",
+              "url": "https://partner.steamgames.com/doc/store/review_process"
+            },
+            {
+              "title": "Coming Soon",
+              "section": "Getting Set Up",
+              "url": "https://partner.steamgames.com/doc/store/coming_soon"
+            },
+            {
+              "title": "Release Process",
+              "section": "Store Presence",
+              "url": "https://partner.steamgames.com/doc/store/releasing"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.333,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q06",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, you can put your game on sale right at its release by using an optional introductory offer called a Launch Discount [1][4]. Launch discounts can be staged to run for between 7 and 14 days, with a suggested range of 10% to 15% and a maximum limit of 40% [4]. However, aside from a launch discount, products generally cannot be discounted for 30 days following their release [1][2].",
+          "latency_s": 1.2,
+          "cited": [
+            {
+              "title": "Discounting",
+              "section": "30-Day Release Cooldown",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            },
+            {
+              "title": "Discounting",
+              "section": "Launch Discount",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            },
+            {
+              "title": "Pricing",
+              "section": "Frequently Asked Questions",
+              "url": "https://partner.steamgames.com/doc/store/pricing"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.667,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q07",
+          "answerable": true,
+          "refused": false,
+          "answer": "If you increase a product's base price in any currency, a 30-day cooldown is triggered during which the product cannot be discounted [2]. There are no exceptions to this rule [2].",
+          "latency_s": 0.6,
+          "cited": [
+            {
+              "title": "Discounting",
+              "section": "30-Day Price Increase Cooldown",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": false,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q08",
+          "answerable": true,
+          "refused": false,
+          "answer": "Steam supports pricing in 37 different currencies [1][2].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Pricing",
+              "section": "Introduction",
+              "url": "https://partner.steamgames.com/doc/store/pricing"
+            },
+            {
+              "title": "Pricing",
+              "section": "About Regional Pricing",
+              "url": "https://partner.steamgames.com/doc/store/pricing"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q09",
+          "answerable": true,
+          "refused": false,
+          "answer": "To be eligible for Steam Next Fest, your game must meet the following criteria:\n\n- Be an upcoming, unreleased game that will not launch before the event concludes [1].\n- Have not previously participated in any Steam Next Fest [1].\n- Be associated with Steamworks developer accounts in good standing [1].\n- Have a published and publicly visible base game store page [1][2].\n- Include a publicly playable demo by the time Next Fest begins [1].\n- Not be a prologue, preview, or short-form version of an existing game already released on Steam [1][3].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Steam Next Fest",
+              "section": "Eligibility",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 6,
+          "n_supported": 6,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q10",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, titles may only participate in one Steam Next Fest, and a game that has previously joined cannot participate again [1][2][4].",
+          "latency_s": 0.7,
+          "cited": [
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "Eligibility",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q11",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, you are not allowed to show review scores or award logos on your base graphical asset capsules [1]. Content on base capsules is limited to game artwork, the game name, and any official subtitle [1]. Specifically, base capsules cannot include review scores of any kind or award names, symbols, or logos [1]. Instead, press review quotes, review scores, and special awards have dedicated spaces on Steam store pages [2].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Graphical Asset Rules",
+              "section": "Store Graphical Asset Rules NEW!",
+              "url": "https://partner.steamgames.com/doc/store/assets/rules"
+            },
+            {
+              "title": "Graphical Asset Rules",
+              "section": "Not Allowed Example",
+              "url": "https://partner.steamgames.com/doc/store/assets/rules"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 4,
+          "n_supported": 4,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q12",
+          "answerable": true,
+          "refused": false,
+          "answer": "Tags influence your game's store visibility and recommendations in several ways:\n\n* **Browse and Tag Pages:** The top 20 tags determine which browsing pages, tag pages, and similar browse views your game can appear on [2][3].\n* **\"More Like This\" & Recommendations:** Steam uses the top 20 tags to figure out which other games your page should appear on, and which games appear on your store page as similar [1][2]. \n* **Tag Overlap:** Order is less important than tag overlap; sharing multiple tags (e.g., \"Open World\" and \"Fantasy\") increases recommendations to players who played games with those tags [3][4].\n* **Frequency Impact:** Less-frequently used tags (like \"Party-Based RPG\") influence matching more than common tags (like \"Action\"), because fewer games share them [4].",
+          "latency_s": 1.3,
+          "cited": [
+            {
+              "title": "Steam Tags",
+              "section": "Tags and Store Visibility",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "Tag page visibility",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "The \"More Like This\" section",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "Tag page visibility",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 4,
+          "n_supported": 4,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q13",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, by default games are initially limited to 100 achievements [1]. Once your application reaches the threshold for Profile Features, you will be able to add more achievements [1].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Stats and Achievements",
+              "section": "Special Considerations",
+              "url": "https://partner.steamgames.com/doc/features/achievements"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q14",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, Steam notifies players who have your game on their wishlist in several situations:\n\n* **Product Launches:** Users receive an email and/or mobile push notification when your game releases in Early Access or Full Release, and another notification if it transitions from Early Access to Full Release [2].\n* **Discounts:** Players automatically receive a notification when your game goes on a discount of 20% or greater [1][5].\n* **Demos:** You can manually trigger a one-time notification to players who wishlisted your game when you release an associated free demo [3].\n* **General Reminders:** Steam may send reminder emails or other notifications when your game launches and goes on sale [4].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Wishlists",
+              "section": "Product Launches (Release or Early Access)",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            },
+            {
+              "title": "Visibility on Steam",
+              "section": "Wishlists (Mostly) Aren't a Factor",
+              "url": "https://partner.steamgames.com/doc/marketing/visibility"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Introduction",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Demo Release",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Frequently Asked Questions > Q: How do Wishlists affect my game’s visibility on Steam?",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            }
+          ],
+          "retrieved_relevant": false,
+          "correct": true,
+          "citation_precision": 0.8,
+          "n_claims": 4,
+          "n_supported": 4,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q15",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, your Early Access price on Steam should be no higher than the price offered on any other service or website [3].",
+          "latency_s": 1.1,
+          "cited": [
+            {
+              "title": "Early Access",
+              "section": "Rules",
+              "url": "https://partner.steamgames.com/doc/store/earlyaccess"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q16",
+          "answerable": true,
+          "refused": false,
+          "answer": "If your game used AI services during development or incorporates them as part of the product, the Content Survey requires you to describe that implementation in detail [1][2]. Specifically, you must disclose:\n\n* **Pre-Generated AI content:** Content created with AI tools during development that ships with the game and is consumed by players [2].\n* **Live-Generated AI content:** Content created with AI tools while the game is running, which also requires disclosing the guardrails you are using to ensure the AI does not generate illegal content [2].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Content Survey",
+              "section": "3) Generative Artificial Intelligence Content",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/contentsurvey"
+            },
+            {
+              "title": "Content Survey",
+              "section": "3) Generative Artificial Intelligence Content",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/contentsurvey"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q17",
+          "answerable": true,
+          "refused": false,
+          "answer": "For each language checked on your store page, you can indicate support across three columns: interface, full audio, and subtitles [1]. You can also tell customers what language your product supports in-game using these options [4].",
+          "latency_s": 0.5,
+          "cited": [
+            {
+              "title": "Review Process",
+              "section": "Languages",
+              "url": "https://partner.steamgames.com/doc/store/review_process"
+            },
+            {
+              "title": "Localization and Languages",
+              "section": "Managing In-game Translation",
+              "url": "https://partner.steamgames.com/doc/store/localization"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.5,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q18",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 34.6,
+          "cited": [],
+          "retrieved_relevant": false
+        },
+        {
+          "id": "Q19",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 0.4,
+          "cited": [],
+          "retrieved_relevant": false
+        },
+        {
+          "id": "Q20",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 0.9,
+          "cited": [],
+          "retrieved_relevant": false
+        }
+      ]
+    },
+    "w350_o50_k3": {
+      "metrics": {
+        "answer_correctness": 1.0,
+        "faithfulness": 1.0,
+        "fully_faithful_answers": 1.0,
+        "citation_precision": 0.892,
+        "answers_with_citations": 1.0,
+        "correct_refusals": "3/3",
+        "false_refusals": "0/17",
+        "mean_latency_s": 3.4
+      },
+      "rows": [
+        {
+          "id": "Q01",
+          "answerable": true,
+          "refused": false,
+          "answer": "It costs $100 USD (or equivalent) for each new app you wish to distribute on Steam [1].",
+          "latency_s": 2.3,
+          "cited": [
+            {
+              "title": "Steam Direct Fee",
+              "section": "Overview",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q02",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, the Steam Direct fee is recoupable in the payment made after your product achieves at least $1,000.00 in Adjusted Gross Revenue from Steam Store or in-app purchases [1]. The recoupment will appear as a separate line item in your monthly report [1]. However, payment of revenue and repayment of the fee may be withheld if the deposit payment is refunded, charged-back, or identified as fraudulent [1].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Steam Direct Fee",
+              "section": "Recouping The Steam Direct Fee",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q03",
+          "answerable": true,
+          "refused": false,
+          "answer": "For new products, you must have a Coming Soon page up for at least two weeks before releasing [2].",
+          "latency_s": 0.4,
+          "cited": [
+            {
+              "title": "Coming Soon",
+              "section": "Overview",
+              "url": "https://partner.steamgames.com/doc/store/coming_soon"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q04",
+          "answerable": true,
+          "refused": false,
+          "answer": "You can change your release date up to two weeks prior to your specified date [1]. Once you are within that two-week window, visibility increases on upcoming release lists, and you can no longer adjust the release date [1].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Release Dates",
+              "section": "Frequently Asked Questions",
+              "url": "https://partner.steamgames.com/doc/store/release_dates"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q05",
+          "answerable": true,
+          "refused": false,
+          "answer": "You should submit your store page at least 7 business days before you want it live [1][2][3]. This accounts for potential changes or feedback a reviewer may ask you to address prior to approval [1][3].",
+          "latency_s": 0.7,
+          "cited": [
+            {
+              "title": "Review Process",
+              "section": "Planned Release Date",
+              "url": "https://partner.steamgames.com/doc/store/review_process"
+            },
+            {
+              "title": "Coming Soon",
+              "section": "Getting Set Up",
+              "url": "https://partner.steamgames.com/doc/store/coming_soon"
+            },
+            {
+              "title": "Release Process",
+              "section": "Store Presence",
+              "url": "https://partner.steamgames.com/doc/store/releasing"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.333,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q06",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, you can put your game on sale right after it launches using an optional **Launch Discount**, which is an introductory offer that allows a product to be on discount at its release [1][3]. Launch discounts must be set up prior to the product's release date and can run for between 7 and 14 days [1][3]. Aside from this specific launch discount exception, products generally cannot be discounted for 30 days following their release [1][2].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Discounting",
+              "section": "30-Day Release Cooldown",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            },
+            {
+              "title": "Discounting",
+              "section": "Launch Discount",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            },
+            {
+              "title": "Seasonal Sales",
+              "section": "Frequently Asked Questions > Q: Can I participate in Steam-wide seasonal sale events if my product recently launched or had a price increase?",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts/seasonalsales"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.667,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q07",
+          "answerable": true,
+          "refused": false,
+          "answer": "You are allowed to discount your game again 30 days following a price increase in any currency [1]. There are no exceptions to this rule [1].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Discounting",
+              "section": "30-Day Price Increase Cooldown",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q08",
+          "answerable": true,
+          "refused": false,
+          "answer": "You can set prices on Steam in 37 different currencies [1][2].",
+          "latency_s": 0.5,
+          "cited": [
+            {
+              "title": "Pricing",
+              "section": "Introduction",
+              "url": "https://partner.steamgames.com/doc/store/pricing"
+            },
+            {
+              "title": "Pricing",
+              "section": "About Regional Pricing",
+              "url": "https://partner.steamgames.com/doc/store/pricing"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q09",
+          "answerable": true,
+          "refused": false,
+          "answer": "To be eligible for Steam Next Fest, your unreleased game must meet the following criteria:\n- It has not previously participated in a Next Fest (titles may only join one) [1][2][3].\n- It is associated with a Steamworks developer account in good standing [1].\n- The base game store page is published and publicly visible to customers [1][2].\n- It will include a publicly playable demo by the time Next Fest begins [1].\n- It will not be released before the applicable Next Fest edition concludes [1][2].\n- It is not a prologue, preview, short-form version, or re-release of an existing game already released on Steam [1][3].",
+          "latency_s": 1.1,
+          "cited": [
+            {
+              "title": "Steam Next Fest",
+              "section": "Eligibility",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 6,
+          "n_supported": 6,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q10",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, titles may only participate in one Steam Next Fest, and you may not submit a different version or edition of a title that has previously participated [1][2].",
+          "latency_s": 1.1,
+          "cited": [
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "Eligibility",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q11",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, you are not allowed to show review scores or award logos on base graphical asset capsules [1]. Specifically, capsules must not include review scores of any kind (including Steam reviews or external news sources) or award names, symbols, or logos [1]. Press review quotes, review scores, and special awards have dedicated spaces on Steam store pages instead of being placed on store capsules [2].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Graphical Asset Rules",
+              "section": "Store Graphical Asset Rules NEW!",
+              "url": "https://partner.steamgames.com/doc/store/assets/rules"
+            },
+            {
+              "title": "Graphical Asset Rules",
+              "section": "Not Allowed Example",
+              "url": "https://partner.steamgames.com/doc/store/assets/rules"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q12",
+          "answerable": true,
+          "refused": false,
+          "answer": "Tags impact where and how your game appears on Steam [2]. The top 20 tags determine the browsing pages, tag pages, and similar browse views your game can appear on [2][3]. \n\nFor recommendations and determining similar games, Steam looks at your game's top 20 tags to decide which other games' pages yours appears on and vice versa [1][2]. The order of these tags is less important than the overlap between multiple tags, meaning more overlapping tags create a stronger correlation for user recommendations [3]. Additionally, recommendation algorithms factor in less-frequently used tags more than very common ones; for instance, a common tag like \"Action\" matters very little, whereas a specific tag like \"Party-Based RPG\" has much more influence in matching your game with similar titles [3].",
+          "latency_s": 1.2,
+          "cited": [
+            {
+              "title": "Steam Tags",
+              "section": "Tags and Store Visibility",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "Tag page visibility",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "The \"More Like This\" section",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 5,
+          "n_supported": 5,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q13",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, games are initially limited to a maximum of 100 achievements [1]. Once your application reaches the threshold for Profile Features, you can add more achievements [1].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Stats and Achievements",
+              "section": "Special Considerations",
+              "url": "https://partner.steamgames.com/doc/features/achievements"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q14",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, Steam notifies players who wishlist your game in the following situations:\n\n* When your game launches or transitions out of Early Access (via email and/or mobile push notification) [1][2].\n* When your game is discounted at 20% or greater (via email) [1].\n* Once when you make an associated free demo available for public play, provided you manually push the button on your demo app landing page within two weeks of the demo's release [3].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Visibility on Steam",
+              "section": "Wishlists (Mostly) Aren't a Factor",
+              "url": "https://partner.steamgames.com/doc/marketing/visibility"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Product Launches (Release or Early Access)",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Demo Release",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            }
+          ],
+          "retrieved_relevant": false,
+          "correct": true,
+          "citation_precision": 0.667,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q15",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, your Early Access price on Steam should be no higher than the price offered on any other service or website [3].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Early Access",
+              "section": "Rules",
+              "url": "https://partner.steamgames.com/doc/store/earlyaccess"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q16",
+          "answerable": true,
+          "refused": false,
+          "answer": "If your game used AI services during development or incorporates them into the product, the Generative Artificial Intelligence Content section of the Content Survey requires you to describe that implementation in detail [1]. Specifically, you must disclose:\n\n- **Pre-Generated AI Content:** Any content created with the help of AI tools during development that ships with the game and is consumed by players (such as artwork, sound, narrative, or localization) [1].\n- **Live-Generated AI Content:** Any content created with the help of AI tools while the game is running, along with the guardrails you are implementing to ensure it does not generate illegal content [1].",
+          "latency_s": 1.1,
+          "cited": [
+            {
+              "title": "Content Survey",
+              "section": "3) Generative Artificial Intelligence Content",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/contentsurvey"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q17",
+          "answerable": true,
+          "refused": false,
+          "answer": "You can declare language support for each language across three columns: interface, full audio, and subtitles [1][3].",
+          "latency_s": 0.7,
+          "cited": [
+            {
+              "title": "Review Process",
+              "section": "Languages",
+              "url": "https://partner.steamgames.com/doc/store/review_process"
+            },
+            {
+              "title": "Localization and Languages",
+              "section": "Managing In-game Translation",
+              "url": "https://partner.steamgames.com/doc/store/localization"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.5,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q18",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 50.1,
+          "cited": [],
+          "retrieved_relevant": false
+        },
+        {
+          "id": "Q19",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 0.8,
+          "cited": [],
+          "retrieved_relevant": false
+        },
+        {
+          "id": "Q20",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 0.8,
+          "cited": [],
+          "retrieved_relevant": false
+        }
+      ]
+    },
+    "w350_o50_k5": {
+      "metrics": {
+        "answer_correctness": 1.0,
+        "faithfulness": 1.0,
+        "fully_faithful_answers": 1.0,
+        "citation_precision": 0.89,
+        "answers_with_citations": 1.0,
+        "correct_refusals": "3/3",
+        "false_refusals": "0/17",
+        "mean_latency_s": 1.4
+      },
+      "rows": [
+        {
+          "id": "Q01",
+          "answerable": true,
+          "refused": false,
+          "answer": "The fee to distribute a new app on Steam is $100 USD (or equivalent) for each new app [1]. The Steam Direct Fee can be paid using any payment method supported by Steam in your country, except for Steam wallet funds [4].",
+          "latency_s": 2.0,
+          "cited": [
+            {
+              "title": "Steam Direct Fee",
+              "section": "Overview",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            },
+            {
+              "title": "Steam Direct Fee",
+              "section": "Purchasing And Activating App Credit",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q02",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, the Steam Direct fee is recoupable in the payment made after your product reaches at least $1,000.00 in Adjusted Gross Revenue from Steam Store or in-app purchases [1]. This recoupment will appear as a separate line item in your monthly report [1]. However, the fee itself is not refundable, and repayment may be withheld if deposit payments are refunded, charged-back, or identified as fraudulent [1].",
+          "latency_s": 1.0,
+          "cited": [
+            {
+              "title": "Steam Direct Fee",
+              "section": "Recouping The Steam Direct Fee",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 4,
+          "n_supported": 4,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q03",
+          "answerable": true,
+          "refused": false,
+          "answer": "For new products, you must have a Coming Soon page up for at least two weeks before releasing [2].",
+          "latency_s": 1.1,
+          "cited": [
+            {
+              "title": "Coming Soon",
+              "section": "Overview",
+              "url": "https://partner.steamgames.com/doc/store/coming_soon"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q04",
+          "answerable": true,
+          "refused": false,
+          "answer": "You can change your game's release date up to two weeks prior to your specified date [1]. Once you are within that two-week window, your game starts showing up more in upcoming releases lists and visibility begins, meaning you can no longer adjust the release date [1].",
+          "latency_s": 1.0,
+          "cited": [
+            {
+              "title": "Release Dates",
+              "section": "Frequently Asked Questions",
+              "url": "https://partner.steamgames.com/doc/store/release_dates"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q05",
+          "answerable": true,
+          "refused": false,
+          "answer": "You should submit your store page for review at least 7 business days before you want it to go live [1][2][3]. This allows time for any changes requested by the reviewer [1][3], as Valve's review typically takes 3-5 business days [3].",
+          "latency_s": 0.7,
+          "cited": [
+            {
+              "title": "Review Process",
+              "section": "Planned Release Date",
+              "url": "https://partner.steamgames.com/doc/store/review_process"
+            },
+            {
+              "title": "Coming Soon",
+              "section": "Getting Set Up",
+              "url": "https://partner.steamgames.com/doc/store/coming_soon"
+            },
+            {
+              "title": "Release Process",
+              "section": "Store Presence",
+              "url": "https://partner.steamgames.com/doc/store/releasing"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.333,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q06",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, but only via an optional Launch Discount set up prior to your release date [1][3]. Otherwise, products cannot be discounted for 30 days following their release [1].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Discounting",
+              "section": "30-Day Release Cooldown",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            },
+            {
+              "title": "Discounting",
+              "section": "Launch Discount",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q07",
+          "answerable": true,
+          "refused": false,
+          "answer": "A product cannot be discounted for 30 days following a price increase in any currency [1]. This rule has no exceptions, and increasing a base price triggers this 30-day cooldown on future discounts [1][2].",
+          "latency_s": 1.0,
+          "cited": [
+            {
+              "title": "Discounting",
+              "section": "30-Day Price Increase Cooldown",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            },
+            {
+              "title": "Discounting",
+              "section": "Summary of the Above Rules:",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q08",
+          "answerable": true,
+          "refused": false,
+          "answer": "Steam supports pricing in 37 different currencies [1][2].",
+          "latency_s": 1.2,
+          "cited": [
+            {
+              "title": "Pricing",
+              "section": "Introduction",
+              "url": "https://partner.steamgames.com/doc/store/pricing"
+            },
+            {
+              "title": "Pricing",
+              "section": "About Regional Pricing",
+              "url": "https://partner.steamgames.com/doc/store/pricing"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q09",
+          "answerable": true,
+          "refused": false,
+          "answer": "To be eligible for Steam Next Fest, your unreleased game must meet the following criteria:\n- Be associated with a Steamworks developer account in good standing [1].\n- Have a published and public base game store page [1].\n- Include a publicly playable demo by the time Next Fest begins [1].\n- Not be released before the applicable Next Fest edition concludes [1].\n- Not have previously participated in a Next Fest (titles may only participate once) [1].\n- Not be a prologue, preview, or short-form version of an existing game already released on Steam, nor a different version or edition of a title that has already participated [1][3].\n- Not be a re-release of an existing game on Steam [3]. \n\nEarly Access and free games are eligible as long as they are not yet released [2].",
+          "latency_s": 1.1,
+          "cited": [
+            {
+              "title": "Steam Next Fest",
+              "section": "Eligibility",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 8,
+          "n_supported": 8,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q10",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, titles may only participate in one Steam Next Fest [2]. You cannot submit a different version or edition of a title that has previously participated in a previous edition [1].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Steam Next Fest",
+              "section": "Eligibility",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q11",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, review scores of any kind (including Steam reviews or external news sources) and award names, symbols, or logos are not allowed on base graphical asset capsules [1].",
+          "latency_s": 1.0,
+          "cited": [
+            {
+              "title": "Graphical Asset Rules",
+              "section": "Store Graphical Asset Rules NEW!",
+              "url": "https://partner.steamgames.com/doc/store/assets/rules"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q12",
+          "answerable": true,
+          "refused": false,
+          "answer": "Tags directly impact your game's store visibility and recommendations on Steam [2]. Specifically:\n\n* **Browse and Tag Pages:** The top 20 tags determine which browsing pages, tag pages, and similar browse views your game can appear on [1][2][3].\n* **Similar Games (\"More Like This\"):** Steam uses the top 20 tags to figure out which other games your page should appear on as similar, and vice versa [1][2][3]. Recommendations rely on tag overlap; more overlapping tags create a stronger correlation for users who played games with those tags [3]. \n* **Tag Specificity:** Less-frequently used tags (like \"Party-Based RPG\") influence matching and recommendations much more than overly common tags (like \"Action\") [3].\n* **Tag Weight:** Tags given the most weight govern your visibility more than those with less weight [4].",
+          "latency_s": 1.0,
+          "cited": [
+            {
+              "title": "Steam Tags",
+              "section": "Tags and Store Visibility",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "The \"More Like This\" section",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "Tag page visibility",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "Order and weight of tags",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 6,
+          "n_supported": 6,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q13",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, games are initially limited to a maximum of 100 achievements [1]. Once your application reaches the threshold required for Profile Features, you will be able to add more achievements [1].",
+          "latency_s": 0.6,
+          "cited": [
+            {
+              "title": "Stats and Achievements",
+              "section": "Special Considerations",
+              "url": "https://partner.steamgames.com/doc/features/achievements"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q14",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, Steam notifies players who have your game on their wishlist in several situations:\n\n* **Product Launches:** When your game releases in Early Access or Full Release, users receive an email and/or mobile push notification [1][2]. If an Early Access game transitions to Full Release, another email is sent [2].\n* **Discounts:** Users receive an email notification when your game is discounted by 20% or greater [1], or simply when it goes on discount [5].\n* **Demos:** You can manually trigger a one-time notification to players who wishlisted your game when you release an associated free demo [3].\n* **General Reminders:** Steam may also send reminder emails or other notifications when your game launches and goes on sale [4].",
+          "latency_s": 8.1,
+          "cited": [
+            {
+              "title": "Visibility on Steam",
+              "section": "Wishlists (Mostly) Aren't a Factor",
+              "url": "https://partner.steamgames.com/doc/marketing/visibility"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Product Launches (Release or Early Access)",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Introduction",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Demo Release",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Frequently Asked Questions > Q: How do Wishlists affect my game’s visibility on Steam?",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            }
+          ],
+          "retrieved_relevant": false,
+          "correct": true,
+          "citation_precision": 0.8,
+          "n_claims": 6,
+          "n_supported": 6,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q15",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, the Early Access price of your game on Steam should be no higher than the price offered on any other service or website [3].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Early Access",
+              "section": "Rules",
+              "url": "https://partner.steamgames.com/doc/store/earlyaccess"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q16",
+          "answerable": true,
+          "refused": false,
+          "answer": "If your game uses AI services during development or incorporates them as part of the product, you must describe the implementation in detail in the Content Survey [1][4]. \n\nYou will need to disclose:\n- **Pre-Generated AI Content:** Content created with AI tools during development that ships with the game (such as artwork, sound, narrative, or localization) [1].\n- **Live-Generated AI Content:** Content created with AI tools while the game is running, which also requires disclosing the guardrails put in place to ensure the AI does not generate illegal content [1].",
+          "latency_s": 1.1,
+          "cited": [
+            {
+              "title": "Content Survey",
+              "section": "3) Generative Artificial Intelligence Content",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/contentsurvey"
+            },
+            {
+              "title": "Review Process",
+              "section": "Content Survey",
+              "url": "https://partner.steamgames.com/doc/store/review_process"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.5,
+          "n_claims": 4,
+          "n_supported": 4,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q17",
+          "answerable": true,
+          "refused": false,
+          "answer": "For each language on your store page, you can indicate support using three options: interface, full audio, and subtitles [1][3].",
+          "latency_s": 1.3,
+          "cited": [
+            {
+              "title": "Review Process",
+              "section": "Languages",
+              "url": "https://partner.steamgames.com/doc/store/review_process"
+            },
+            {
+              "title": "Localization and Languages",
+              "section": "Managing In-game Translation",
+              "url": "https://partner.steamgames.com/doc/store/localization"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.5,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q18",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 0.8,
+          "cited": [],
+          "retrieved_relevant": false
+        },
+        {
+          "id": "Q19",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 1.0,
+          "cited": [],
+          "retrieved_relevant": false
+        },
+        {
+          "id": "Q20",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 0.9,
+          "cited": [],
+          "retrieved_relevant": false
+        }
+      ]
+    },
+    "w350_o50_k8": {
+      "metrics": {
+        "answer_correctness": 1.0,
+        "faithfulness": 1.0,
+        "fully_faithful_answers": 1.0,
+        "citation_precision": 0.859,
+        "answers_with_citations": 1.0,
+        "correct_refusals": "3/3",
+        "false_refusals": "0/17",
+        "mean_latency_s": 3.2
+      },
+      "rows": [
+        {
+          "id": "Q01",
+          "answerable": true,
+          "refused": false,
+          "answer": "To distribute a new app on Steam, you must pay a $100 USD (or equivalent) Steam Direct Fee for each app [1]. The fee can be paid using any payment method supported by Steam in your country, excluding Steam wallet funds, and requires Admin permissions within an existing Steamworks partner account [4]. This fee is non-refundable, but it is recoupable in the payment made after your product reaches at least $1,000.00 in Adjusted Gross Revenue from Steam Store or in-app purchases [2]. Alternatively, if you choose to ship your game as Free to Play, it is free for customers to download and does not require entering pricing [6].",
+          "latency_s": 2.0,
+          "cited": [
+            {
+              "title": "Steam Direct Fee",
+              "section": "Overview",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            },
+            {
+              "title": "Steam Direct Fee",
+              "section": "Purchasing And Activating App Credit",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            },
+            {
+              "title": "Steam Direct Fee",
+              "section": "Recouping The Steam Direct Fee",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            },
+            {
+              "title": "Free To Play Games",
+              "section": "Overview",
+              "url": "https://partner.steamgames.com/doc/store/freetoplay"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.75,
+          "n_claims": 7,
+          "n_supported": 7,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q02",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, the Steam Direct Fee is not refundable, but it can be recouped in the payment made after your product reaches at least $1,000.00 in Adjusted Gross Revenue for Steam Store or in-app purchases [1]. The recoupment will appear as a separate line item in your monthly report [1].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Steam Direct Fee",
+              "section": "Recouping The Steam Direct Fee",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q03",
+          "answerable": true,
+          "refused": false,
+          "answer": "Your Coming Soon page must be up for at least two weeks before you release your product [2].",
+          "latency_s": 0.7,
+          "cited": [
+            {
+              "title": "Coming Soon",
+              "section": "Overview",
+              "url": "https://partner.steamgames.com/doc/store/coming_soon"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q04",
+          "answerable": true,
+          "refused": false,
+          "answer": "You can change your game's release date up to two weeks prior to your specified date [1]. Once you enter that two-week window, your game starts showing up more in 'upcoming releases' lists and visibility starts, meaning you can no longer adjust your release date [1].",
+          "latency_s": 1.2,
+          "cited": [
+            {
+              "title": "Release Dates",
+              "section": "Frequently Asked Questions",
+              "url": "https://partner.steamgames.com/doc/store/release_dates"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q05",
+          "answerable": true,
+          "refused": false,
+          "answer": "You should submit your store page for review at least 7 business days before you want it to go live [1][2][3]. This leaves time to address any changes requested by the reviewer [1][3].",
+          "latency_s": 1.0,
+          "cited": [
+            {
+              "title": "Review Process",
+              "section": "Planned Release Date",
+              "url": "https://partner.steamgames.com/doc/store/review_process"
+            },
+            {
+              "title": "Coming Soon",
+              "section": "Getting Set Up",
+              "url": "https://partner.steamgames.com/doc/store/coming_soon"
+            },
+            {
+              "title": "Release Process",
+              "section": "Store Presence",
+              "url": "https://partner.steamgames.com/doc/store/releasing"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.333,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q06",
+          "answerable": true,
+          "refused": false,
+          "answer": "Generally, a product cannot be discounted for 30 days following its release (including Early Access and Full Release) [1]. However, you can offer an optional **Launch Discount** at the time of your release [1][3][5]. Launch discounts are configured prior to release, run for 7 to 14 days, and have a maximum limit of 40% [1][3][4]. Other standard or custom discounts cannot be submitted within 30 days of release or within 30 days of when the launch discount ends [2][4].",
+          "latency_s": 1.0,
+          "cited": [
+            {
+              "title": "Discounting",
+              "section": "30-Day Release Cooldown",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            },
+            {
+              "title": "Discounting",
+              "section": "Launch Discount",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            },
+            {
+              "title": "Pricing",
+              "section": "Frequently Asked Questions",
+              "url": "https://partner.steamgames.com/doc/store/pricing"
+            },
+            {
+              "title": "Discounting",
+              "section": "Summary of the Above Rules:",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            },
+            {
+              "title": "Seasonal Sales",
+              "section": "Frequently Asked Questions > Q: Can I participate in Steam-wide seasonal sale events if my product recently launched or had a price increase?",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts/seasonalsales"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.6,
+          "n_claims": 4,
+          "n_supported": 4,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q07",
+          "answerable": true,
+          "refused": false,
+          "answer": "If you raise your game's base price in *any* currency, you cannot discount the product for 30 days following the price increase [1]. There are no exceptions to this rule [1].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Discounting",
+              "section": "30-Day Price Increase Cooldown",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q08",
+          "answerable": true,
+          "refused": false,
+          "answer": "You can set prices on Steam in 37 different currencies [1][2].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Pricing",
+              "section": "Introduction",
+              "url": "https://partner.steamgames.com/doc/store/pricing"
+            },
+            {
+              "title": "Pricing",
+              "section": "About Regional Pricing",
+              "url": "https://partner.steamgames.com/doc/store/pricing"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q09",
+          "answerable": true,
+          "refused": false,
+          "answer": "To be eligible for Steam Next Fest, your game must meet the following criteria:\n\n* Be an upcoming, unreleased game (Early Access and free games are allowed, provided they are not yet released) [1][2].\n* Not have previously participated in a Next Fest, and not be a different version, edition, prologue, preview, or short-form version of a previously participated or released game on Steam [1][3].\n* Be associated with a Steamworks developer account in good standing [1].\n* Have a published and public base game store page [1][2].\n* Include a publicly playable demo by the time Next Fest begins [1][4].\n* Not be released before the applicable Next Fest edition concludes [1].\n* Have a release date set for after the start of Next Fest [2].",
+          "latency_s": 1.3,
+          "cited": [
+            {
+              "title": "Steam Next Fest",
+              "section": "Eligibility",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest - Tips",
+              "section": "Visibility within Steam Next Fest",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/tips"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.75,
+          "n_claims": 9,
+          "n_supported": 9,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q10",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, titles may only participate in one Steam Next Fest [2]. You may not submit a different version or edition of a title that has previously participated [1].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Steam Next Fest",
+              "section": "Eligibility",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q11",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, review scores of any kind (including Steam reviews or external news sources) and award names, symbols, or logos are not allowed on base graphical asset capsules [1].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Graphical Asset Rules",
+              "section": "Store Graphical Asset Rules NEW!",
+              "url": "https://partner.steamgames.com/doc/store/assets/rules"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q12",
+          "answerable": true,
+          "refused": false,
+          "answer": "Steam uses a game's top 20 tags to determine which browsing and tag pages it appears on, and which other games appear on its store page as similar [1][2][3]. \n\nRecommendations are influenced by tag overlap rather than order [3]. Less-frequently used tags (like \"Party-Based RPG\") have a much stronger influence on matching similar games than common ones (like \"Action\") [3]. Additionally, tags given the most weight govern your visibility more than those given less [4].",
+          "latency_s": 1.1,
+          "cited": [
+            {
+              "title": "Steam Tags",
+              "section": "The \"More Like This\" section",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "Tags and Store Visibility",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "Tag page visibility",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "Order and weight of tags",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 5,
+          "n_supported": 5,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q13",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, games are initially limited to a maximum of 100 achievements [1]. Once your application reaches the threshold for Profile Features, you will be able to add more achievements [1].",
+          "latency_s": 0.7,
+          "cited": [
+            {
+              "title": "Stats and Achievements",
+              "section": "Special Considerations",
+              "url": "https://partner.steamgames.com/doc/features/achievements"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q14",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, Steam notifies players who have your game on their wishlist under several circumstances:\n\n* **Releases and Updates:** Users receive an email and/or mobile push notification when your game launches, transitions out of Early Access, or when a free demo is made publicly available [1][2][3][6]. \n* **Discounts:** Customers are notified when your game is discounted at 20% or greater [1][5].\n\nNote that wishlist notifications have a two-week cooldown per App ID, meaning customers will not receive additional communications about the same App ID during that period [6][8]. Additionally, receipt of emails depends on customers having verified their accounts and configured their preferences to allow them [8].",
+          "latency_s": 1.3,
+          "cited": [
+            {
+              "title": "Visibility on Steam",
+              "section": "Wishlists (Mostly) Aren't a Factor",
+              "url": "https://partner.steamgames.com/doc/marketing/visibility"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Product Launches (Release or Early Access)",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Demo Release",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            },
+            {
+              "title": "Demos",
+              "section": "Triggering release notifications",
+              "url": "https://partner.steamgames.com/doc/store/application/demos"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Introduction",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Wishlist Notifications",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.667,
+          "n_claims": 5,
+          "n_supported": 5,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q15",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, your Early Access price on Steam should be no higher than the price offered on any other service or website [3].",
+          "latency_s": 1.1,
+          "cited": [
+            {
+              "title": "Early Access",
+              "section": "Rules",
+              "url": "https://partner.steamgames.com/doc/store/earlyaccess"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q16",
+          "answerable": true,
+          "refused": false,
+          "answer": "If your game uses AI-generated content or services, the Content Survey requires you to describe the implementation in detail [1]:\n\n* **Pre-Generated AI:** Content created with AI tools during development that ships with the game and is consumed by players (such as artwork, sound, narrative, or localization) [1]. \n* **Live-Generated AI:** Content created with AI tools while the game is running [1]. You must describe the guardrails in place to ensure the AI does not generate illegal content [1]. (Note that Live-Generated AI Adult Only Sexual Content is not permitted to ship on Steam [6].)",
+          "latency_s": 46.2,
+          "cited": [
+            {
+              "title": "Content Survey",
+              "section": "3) Generative Artificial Intelligence Content",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/contentsurvey"
+            },
+            {
+              "title": "Content Survey",
+              "section": "FAQ",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/contentsurvey"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 5,
+          "n_supported": 5,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q17",
+          "answerable": true,
+          "refused": false,
+          "answer": "On your store page, you can indicate support for languages across three specific columns for each language: interface, full audio, and subtitles [1][3].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Review Process",
+              "section": "Languages",
+              "url": "https://partner.steamgames.com/doc/store/review_process"
+            },
+            {
+              "title": "Localization and Languages",
+              "section": "Managing In-game Translation",
+              "url": "https://partner.steamgames.com/doc/store/localization"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.5,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q18",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 0.7,
+          "cited": [],
+          "retrieved_relevant": false
+        },
+        {
+          "id": "Q19",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 0.7,
+          "cited": [],
+          "retrieved_relevant": false
+        },
+        {
+          "id": "Q20",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 0.7,
+          "cited": [],
+          "retrieved_relevant": false
+        }
+      ]
+    },
+    "w500_o75_k5": {
+      "metrics": {
+        "answer_correctness": 1.0,
+        "faithfulness": 1.0,
+        "fully_faithful_answers": 1.0,
+        "citation_precision": 0.863,
+        "answers_with_citations": 1.0,
+        "correct_refusals": "3/3",
+        "false_refusals": "0/17",
+        "mean_latency_s": 2.2
+      },
+      "rows": [
+        {
+          "id": "Q01",
+          "answerable": true,
+          "refused": false,
+          "answer": "To distribute a new game on Steam, you must pay a Steam Direct Fee of $100 USD (or equivalent) for each new app [1]. This fee can be paid using any payment method supported by Steam in your country, except for Steam wallet funds [4].",
+          "latency_s": 2.0,
+          "cited": [
+            {
+              "title": "Steam Direct Fee",
+              "section": "Overview",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            },
+            {
+              "title": "Steam Direct Fee",
+              "section": "Purchasing And Activating App Credit",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q02",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, the Steam Direct fee is recoupable in the payment made after your product achieves at least $1,000.00 in Adjusted Gross Revenue from the Steam Store or in-app purchases [1]. The recoupment will appear as a separate line item in your monthly report [1]. However, the fee is not refundable, and payment of revenue and repayment of the fee may be withheld if the deposit payment is refunded, charged-back, or identified as fraudulent [1].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Steam Direct Fee",
+              "section": "Recouping The Steam Direct Fee",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/appfee"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 4,
+          "n_supported": 4,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q03",
+          "answerable": true,
+          "refused": false,
+          "answer": "For new products, you must have a Coming Soon page up for at least two weeks before releasing [2].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Coming Soon",
+              "section": "Overview",
+              "url": "https://partner.steamgames.com/doc/store/coming_soon"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q04",
+          "answerable": true,
+          "refused": false,
+          "answer": "You can change your game's release date up to two weeks prior to your specified date [1]. Once you enter that two-week window, the game begins appearing more frequently in upcoming releases lists, and you can no longer adjust the release date [1].",
+          "latency_s": 1.1,
+          "cited": [
+            {
+              "title": "Release Dates",
+              "section": "Frequently Asked Questions",
+              "url": "https://partner.steamgames.com/doc/store/release_dates"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q05",
+          "answerable": true,
+          "refused": false,
+          "answer": "You should submit your store page for review at least 7 business days before you want it to go live [1][2][3]. This allows time for any changes a reviewer might ask for [1][3], as Valve's review typically takes 3-5 business days [3].",
+          "latency_s": 0.6,
+          "cited": [
+            {
+              "title": "Review Process",
+              "section": "Planned Release Date",
+              "url": "https://partner.steamgames.com/doc/store/review_process"
+            },
+            {
+              "title": "Coming Soon",
+              "section": "Getting Set Up",
+              "url": "https://partner.steamgames.com/doc/store/coming_soon"
+            },
+            {
+              "title": "Release Process",
+              "section": "Store Presence",
+              "url": "https://partner.steamgames.com/doc/store/releasing"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.333,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q06",
+          "answerable": true,
+          "refused": false,
+          "answer": "Generally, a product cannot be discounted for 30 days following its release (including Early Access and Full Release) [1]. However, the one exception is an optional Launch Discount, which allows your product to be on discount right at its release [1][3]. Launch discounts must be set up prior to the product's release date and can run for 7 to 14 days [1][3].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Discounting",
+              "section": "30-Day Release Cooldown",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            },
+            {
+              "title": "Discounting",
+              "section": "Launch Discount",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 4,
+          "n_supported": 4,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q07",
+          "answerable": true,
+          "refused": false,
+          "answer": "A product cannot be discounted for 30 days following a price increase in any currency [1][2]. This 30-day cooldown applies to increasing a base price, whereas decreasing a base price does not generate a cooldown on future discounts [1][2]. Steam-wide seasonal sales are not exempt from this price increase cooldown [2].",
+          "latency_s": 0.7,
+          "cited": [
+            {
+              "title": "Discounting",
+              "section": "30-Day Price Increase Cooldown",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            },
+            {
+              "title": "Discounting",
+              "section": "Summary of the Above Rules:",
+              "url": "https://partner.steamgames.com/doc/marketing/discounts"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q08",
+          "answerable": true,
+          "refused": false,
+          "answer": "You can set prices on Steam in 37 different currencies [1][2].",
+          "latency_s": 0.6,
+          "cited": [
+            {
+              "title": "Pricing",
+              "section": "Introduction",
+              "url": "https://partner.steamgames.com/doc/store/pricing"
+            },
+            {
+              "title": "Pricing",
+              "section": "About Regional Pricing",
+              "url": "https://partner.steamgames.com/doc/store/pricing"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q09",
+          "answerable": true,
+          "refused": false,
+          "answer": "To be eligible for Steam Next Fest, your game must meet the following criteria:\n\n- Be an upcoming, unreleased game that will not be released before Next Fest concludes [1][2].\n- Not have previously participated in a Next Fest (titles may only participate once, and different versions, editions, prologues, or re-releases of existing games are not allowed) [1][2].\n- Be associated with a Steamworks developer account in good standing [1].\n- Have a base game store page that is published and publicly visible [1][2].\n- Include a publicly playable demo by the time Next Fest begins [1][4].",
+          "latency_s": 1.2,
+          "cited": [
+            {
+              "title": "Steam Next Fest",
+              "section": "Eligibility",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest - Tips",
+              "section": "Visibility within Steam Next Fest",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/tips"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.667,
+          "n_claims": 6,
+          "n_supported": 6,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q10",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, a game can only participate in **ONE** Steam Next Fest [1]. You may not submit the same game, a different version or edition of a title, or prologues and short-form previews of a title that has previously participated [1][2][3].",
+          "latency_s": 0.9,
+          "cited": [
+            {
+              "title": "Steam Next Fest",
+              "section": "Eligibility",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            },
+            {
+              "title": "Steam Next Fest",
+              "section": "**Registration & Eligibility Questions**",
+              "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q11",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, you are not allowed to show review scores or award names, symbols, or logos on base graphical asset capsules [1]. Base capsules are limited to game artwork, the game name, and any official subtitle [1].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Graphical Asset Rules",
+              "section": "Store Graphical Asset Rules NEW!",
+              "url": "https://partner.steamgames.com/doc/store/assets/rules"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 3,
+          "n_supported": 3,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q12",
+          "answerable": true,
+          "refused": false,
+          "answer": "Steam uses tags to determine browsing pages, tag pages, and similar browse views where your game can appear [2][3]. The top 20 tags on your game affect which other games Steam considers similar to yours, which determines both which games appear on your store page as similar and where your game appears in the \"More Like This\" section [1][3]. \n\nRecommendations leverage tag overlap: more overlapping tags create a stronger correlation for users who played games with those tags [3]. Less-frequently used tags (like \"Party-Based RPG\") have more influence in matching similar games than common ones (like \"Action\") [3]. Additionally, tags given the most weight—particularly the top 5 and first 15 tags—govern your store visibility more than those given less weight [4].",
+          "latency_s": 1.2,
+          "cited": [
+            {
+              "title": "Steam Tags",
+              "section": "Tags and Store Visibility",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "Tag page visibility",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "The \"More Like This\" section",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            },
+            {
+              "title": "Steam Tags",
+              "section": "Order and weight of tags",
+              "url": "https://partner.steamgames.com/doc/store/tags"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 6,
+          "n_supported": 6,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q13",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, by default games are initially limited to a maximum of 100 achievements [1]. Once your app reaches the threshold for Profile Features, you will be able to add more achievements [1].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Stats and Achievements",
+              "section": "Special Considerations",
+              "url": "https://partner.steamgames.com/doc/features/achievements"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 2,
+          "n_supported": 2,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q14",
+          "answerable": true,
+          "refused": false,
+          "answer": "Yes, Steam notifies players who have your game on their wishlist in several scenarios:\n\n* **Product Launches:** When your game launches in Early Access or Full Release, users receive an email and/or mobile push notification [1][2]. If you transition from Early Access to Full Release, another email is sent [2].\n* **Discounts:** Users receive an email notification when your game goes on a discount of 20% or greater [1].\n* **Demos:** You can manually trigger a one-time notification to players who wishlisted your game when you release an associated free demo [3].",
+          "latency_s": 0.8,
+          "cited": [
+            {
+              "title": "Visibility on Steam",
+              "section": "Wishlists (Mostly) Aren't a Factor",
+              "url": "https://partner.steamgames.com/doc/marketing/visibility"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Product Launches (Release or Early Access)",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            },
+            {
+              "title": "Wishlists",
+              "section": "Demo Release",
+              "url": "https://partner.steamgames.com/doc/marketing/wishlist"
+            }
+          ],
+          "retrieved_relevant": false,
+          "correct": true,
+          "citation_precision": 0.667,
+          "n_claims": 4,
+          "n_supported": 4,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q15",
+          "answerable": true,
+          "refused": false,
+          "answer": "No, your Early Access price on Steam must be no higher than the price offered on any other service or website [3].",
+          "latency_s": 0.7,
+          "cited": [
+            {
+              "title": "Early Access",
+              "section": "Rules",
+              "url": "https://partner.steamgames.com/doc/store/earlyaccess"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 1.0,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q16",
+          "answerable": true,
+          "refused": false,
+          "answer": "If your game uses generative AI content, you must complete the AI section of the Content Survey to provide transparency to customers [1][4]. Depending on your implementation, you must describe:\n\n- **Pre-Generated AI Content:** Content created with AI tools during development that ships with the game (such as artwork, sound, narrative, or localization) [1]. \n- **Live-Generated AI Content:** Content created with AI tools while the game is running [1]. For this, you must also disclose the guardrails in place to ensure illegal content is not generated [1].",
+          "latency_s": 26.7,
+          "cited": [
+            {
+              "title": "Content Survey",
+              "section": "3) Generative Artificial Intelligence Content",
+              "url": "https://partner.steamgames.com/doc/gettingstarted/contentsurvey"
+            },
+            {
+              "title": "Review Process",
+              "section": "Content Survey",
+              "url": "https://partner.steamgames.com/doc/store/review_process"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.5,
+          "n_claims": 4,
+          "n_supported": 4,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q17",
+          "answerable": true,
+          "refused": false,
+          "answer": "You can indicate that your game supports languages across three categories for each language: Interface, Full Audio, and Subtitles [1][3].",
+          "latency_s": 1.1,
+          "cited": [
+            {
+              "title": "Review Process",
+              "section": "Languages",
+              "url": "https://partner.steamgames.com/doc/store/review_process"
+            },
+            {
+              "title": "Localization and Languages",
+              "section": "Managing In-game Translation",
+              "url": "https://partner.steamgames.com/doc/store/localization"
+            }
+          ],
+          "retrieved_relevant": true,
+          "correct": true,
+          "citation_precision": 0.5,
+          "n_claims": 1,
+          "n_supported": 1,
+          "faithfulness": 1.0,
+          "unsupported": []
+        },
+        {
+          "id": "Q18",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 1.1,
+          "cited": [],
+          "retrieved_relevant": false
+        },
+        {
+          "id": "Q19",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 1.2,
+          "cited": [],
+          "retrieved_relevant": false
+        },
+        {
+          "id": "Q20",
+          "answerable": false,
+          "refused": true,
+          "answer": "I could not find this in the Steamworks documentation I have access to, so I can't answer it reliably.",
+          "latency_s": 0.7,
+          "cited": [],
+          "retrieved_relevant": false
+        }
+      ]
+    }
+  }
+}

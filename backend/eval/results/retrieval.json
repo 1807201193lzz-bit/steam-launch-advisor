@@ -1,0 +1,257 @@
+{
+  "meta": {
+    "chat_model": "gemini-3.5-flash-lite",
+    "judge_model": "gemini-3.5-flash",
+    "embed_model": "gemini-embedding-001",
+    "embed_dim": 768,
+    "n_questions": 20
+  },
+  "retrieval": {
+    "w200_o30": {
+      "metrics": {
+        "hit@1": 0.588,
+        "hit@3": 0.882,
+        "hit@5": 0.941,
+        "hit@8": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.748,
+        "mean_top_score_answerable": 0.8905,
+        "mean_top_score_unanswerable": 0.8165
+      },
+      "per_question": {
+        "Q01": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8858
+        },
+        "Q02": {
+          "first_relevant_rank": 1,
+          "top_score": 0.9044
+        },
+        "Q03": {
+          "first_relevant_rank": 2,
+          "top_score": 0.8984
+        },
+        "Q04": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8799
+        },
+        "Q05": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8926
+        },
+        "Q06": {
+          "first_relevant_rank": 1,
+          "top_score": 0.9019
+        },
+        "Q07": {
+          "first_relevant_rank": 2,
+          "top_score": 0.8876
+        },
+        "Q08": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8915
+        },
+        "Q09": {
+          "first_relevant_rank": 1,
+          "top_score": 0.9067
+        },
+        "Q10": {
+          "first_relevant_rank": 2,
+          "top_score": 0.8904
+        },
+        "Q11": {
+          "first_relevant_rank": 1,
+          "top_score": 0.894
+        },
+        "Q12": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8964
+        },
+        "Q13": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8665
+        },
+        "Q14": {
+          "first_relevant_rank": 8,
+          "top_score": 0.8955
+        },
+        "Q15": {
+          "first_relevant_rank": 3,
+          "top_score": 0.8846
+        },
+        "Q16": {
+          "first_relevant_rank": 2,
+          "top_score": 0.8931
+        },
+        "Q17": {
+          "first_relevant_rank": 4,
+          "top_score": 0.8686
+        }
+      }
+    },
+    "w350_o50": {
+      "metrics": {
+        "hit@1": 0.706,
+        "hit@3": 0.941,
+        "hit@5": 0.941,
+        "hit@8": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.811,
+        "mean_top_score_answerable": 0.8889,
+        "mean_top_score_unanswerable": 0.8165
+      },
+      "per_question": {
+        "Q01": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8858
+        },
+        "Q02": {
+          "first_relevant_rank": 1,
+          "top_score": 0.9044
+        },
+        "Q03": {
+          "first_relevant_rank": 2,
+          "top_score": 0.8984
+        },
+        "Q04": {
+          "first_relevant_rank": 1,
+          "top_score": 0.876
+        },
+        "Q05": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8926
+        },
+        "Q06": {
+          "first_relevant_rank": 1,
+          "top_score": 0.9019
+        },
+        "Q07": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8867
+        },
+        "Q08": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8915
+        },
+        "Q09": {
+          "first_relevant_rank": 1,
+          "top_score": 0.9067
+        },
+        "Q10": {
+          "first_relevant_rank": 2,
+          "top_score": 0.8867
+        },
+        "Q11": {
+          "first_relevant_rank": 1,
+          "top_score": 0.896
+        },
+        "Q12": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8964
+        },
+        "Q13": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8498
+        },
+        "Q14": {
+          "first_relevant_rank": 8,
+          "top_score": 0.8955
+        },
+        "Q15": {
+          "first_relevant_rank": 3,
+          "top_score": 0.8858
+        },
+        "Q16": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8889
+        },
+        "Q17": {
+          "first_relevant_rank": 3,
+          "top_score": 0.8686
+        }
+      }
+    },
+    "w500_o75": {
+      "metrics": {
+        "hit@1": 0.765,
+        "hit@3": 0.941,
+        "hit@5": 0.941,
+        "hit@8": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.841,
+        "mean_top_score_answerable": 0.8884,
+        "mean_top_score_unanswerable": 0.8165
+      },
+      "per_question": {
+        "Q01": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8858
+        },
+        "Q02": {
+          "first_relevant_rank": 1,
+          "top_score": 0.9044
+        },
+        "Q03": {
+          "first_relevant_rank": 2,
+          "top_score": 0.8984
+        },
+        "Q04": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8706
+        },
+        "Q05": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8926
+        },
+        "Q06": {
+          "first_relevant_rank": 1,
+          "top_score": 0.9019
+        },
+        "Q07": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8867
+        },
+        "Q08": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8915
+        },
+        "Q09": {
+          "first_relevant_rank": 1,
+          "top_score": 0.9067
+        },
+        "Q10": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8838
+        },
+        "Q11": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8954
+        },
+        "Q12": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8964
+        },
+        "Q13": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8498
+        },
+        "Q14": {
+          "first_relevant_rank": 8,
+          "top_score": 0.8955
+        },
+        "Q15": {
+          "first_relevant_rank": 3,
+          "top_score": 0.8858
+        },
+        "Q16": {
+          "first_relevant_rank": 1,
+          "top_score": 0.8889
+        },
+        "Q17": {
+          "first_relevant_rank": 3,
+          "top_score": 0.8686
+        }
+      }
+    }
+  }
+}
