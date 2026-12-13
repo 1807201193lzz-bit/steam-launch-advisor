@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.agent.actions import research_queries
+from app.agent.tools import PredictionAPI
 from app.agent.graph import AgentDeps, GameDraft, LaunchAgent, PlanAction, PlanDraft, Understanding
 from app.db import MemoryStore
 from app.main import app, get_agent, get_store
@@ -57,6 +58,12 @@ class FakeRAG:
         return RAGAnswer(question, "The Steam Direct fee is $100 USD [1].", refused=False, cited=[s], retrieved=[s])
 
 
+# the agent's prediction tool calls the real POST /predict endpoint (in-process HTTP via TestClient)
+API_CLIENT = TestClient(app)
+app.dependency_overrides[get_store] = MemoryStore
+PREDICT_API = PredictionAPI("http://testserver", client=API_CLIENT)
+
+
 @pytest.fixture(scope="module")
 def predictor():
     return SuccessPredictor()
@@ -70,7 +77,7 @@ def similar():
 def make_agent(predictor, similar, **llm_kwargs):
     rag, store, llm = FakeRAG(), MemoryStore(), ScriptedLLM(**llm_kwargs)
     agent = LaunchAgent(AgentDeps(llm=llm, predictor=predictor, similar=similar, rag=lambda: rag, store=store,
-                                  today=lambda: TODAY))
+                                  today=lambda: TODAY, predict_api=PREDICT_API))
     return agent, rag, store, llm
 
 
@@ -154,3 +161,30 @@ def test_agent_api_endpoints(predictor, similar):
             assert client.post("/agent/confirm", json={"thread_id": thread, "approve": True}).status_code == 409
     finally:
         app.dependency_overrides.clear()
+        app.dependency_overrides[get_store] = MemoryStore
+
+
+def test_prediction_goes_through_the_api_endpoint(predictor, similar):
+    store = MemoryStore()
+    app.dependency_overrides[get_store] = lambda: store
+    try:
+        agent, *_ = make_agent(predictor, similar)
+        agent.chat("t-api", "roguelike deckbuilder")
+        out = agent.chat("t-api", "$19.99 in October")
+        step = next(s for s in out["trace"] if s["tool"] == "predict_game_success")
+        assert step["input"]["endpoint"] == "POST /predict"
+        logged = store.list_requests()
+        assert logged and logged[0]["type"] == "predict" and logged[0]["client"] == "agent"
+    finally:
+        app.dependency_overrides[get_store] = MemoryStore
+
+
+def test_prediction_service_down_is_reported(predictor, similar):
+    def down(_game):
+        raise ConnectionError("prediction API unreachable")
+    agent, *_ = make_agent(predictor, similar)
+    agent.deps.predict_api = down
+    agent.chat("t-down", "roguelike deckbuilder")
+    out = agent.chat("t-down", "$19.99 in October")
+    assert out["status"] == "error" and not out.get("plan")
+    assert any(s.get("error") for s in out["trace"])

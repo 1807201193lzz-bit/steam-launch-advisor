@@ -21,6 +21,8 @@ class Settings:
     mongodb_db: str = os.getenv("MONGODB_DB", "steam_advisor")
     chat_model: str = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.5-flash-lite")
     fallback_chat_model: str = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash")   # "" disables it
+    # base URL of the prediction API used by the agent's prediction tool (the backend calls its own endpoint)
+    predict_api_url: str = os.getenv("PREDICT_API_URL", "http://localhost:8000")
     embed_model: str = os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001")
     embed_dim: int = int(os.getenv("EMBED_DIM", "768"))
     # RAG defaults (chosen in the evaluation, see backend/eval)

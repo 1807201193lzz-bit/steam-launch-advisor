@@ -12,6 +12,9 @@ name: steam-launch-advisor
 services:
   mongodb:
     image: mongodb/mongodb-atlas-local:8
+    # fixed hostname: the image runs a one-node replica set that stores its own host name in the data volume,
+    # so a random container name would break the database after `docker compose down` + `up`
+    hostname: mongodb
     restart: unless-stopped
     volumes:
       - mongo-data:/data/db

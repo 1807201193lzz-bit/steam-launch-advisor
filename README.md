@@ -54,11 +54,12 @@ cd backend
 | `GET /health` | service status |
 | `GET /options` | genres, Steam features, languages and segments the model knows |
 | `GET /model/info` | model version, threshold, risk bands, test metrics |
-| `POST /predict` | calibrated success probability, risk level, segment, top SHAP factors |
+| `POST /predict` | calibrated success probability, risk level, segment, top SHAP factors (also called by the agent's prediction tool over HTTP) |
 | `POST /rag/ask` | answer from the Steamworks docs with `[n]` citations (or a refusal) |
 | `POST /rag/search` | retrieval only: most relevant documentation excerpts |
 | `POST /agent/chat` | agent conversation turn (keep `thread_id` to continue); may ask back for missing details |
 | `POST /agent/confirm` | human-in-the-loop approval: save the plan, create the `.ics` calendar and the PDF report |
+| `GET /requests` | log of every prediction and question (MongoDB `requests`), with the caller: `ui`, `agent` or `api` |
 | `GET /plans`, `GET /plans/{id}` | saved launch plans (MongoDB) |
 | `GET /plans/{id}/calendar.ics`, `GET /plans/{id}/report.pdf` | files created by the agent |
 
@@ -70,7 +71,7 @@ cd backend
 ```
 
 Pages: **Agent** (chat, step trace, confirm / reject, downloads), **Evaluate a game** (form → prediction +
-SHAP chart), **Ask about Steam rules** (RAG answers with citations), **Saved plans** (MongoDB history).
+SHAP chart), **Ask about Steam rules** (RAG answers with citations), **History** (saved plans and the request log from MongoDB).
 The frontend only talks to the backend over HTTP (`BACKEND_URL`).
 
 ## Setup & run (Docker)
@@ -86,7 +87,7 @@ The images are public on Docker Hub, so no build is needed:
 
 | Container | Image | Role |
 |---|---|---|
-| `mongodb` | `mongodb/mongodb-atlas-local:8` | plans, agent runs and the documentation vectors (vector search) |
+| `mongodb` | `mongodb/mongodb-atlas-local:8` | launch plans, agent runs (full tool traces), the request log and the documentation vectors (vector search) |
 | `backend` | `leizhz/steam-advisor-backend` | FastAPI: model, RAG, agent; on start it loads the pre-computed documentation embeddings from `backend/seed/` into MongoDB (no embedding API calls) |
 | `frontend` | `leizhz/steam-advisor-frontend` | Streamlit UI, talks to the backend over HTTP |
 

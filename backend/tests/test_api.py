@@ -2,7 +2,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app, get_rag_service
+from app.db import MemoryStore
+from app.main import app, get_rag_service, get_store
 from app.rag.pipeline import RAGAnswer, Source
 
 GAME = {
@@ -31,6 +32,7 @@ class FakeRAG:
 @pytest.fixture(scope="module")
 def client():
     app.dependency_overrides[get_rag_service] = FakeRAG
+    app.dependency_overrides[get_store] = MemoryStore      # tests never write to the real database
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
@@ -92,3 +94,19 @@ def test_rag_ask_refusal_and_category_validation(client):
 def test_rag_search(client):
     body = client.post("/rag/search", json={"question": "Steam Direct fee", "top_k": 3}).json()
     assert body["results"][0]["title"] == "Steam Direct Fee"
+
+
+def test_predictions_and_questions_are_recorded():
+    store = MemoryStore()
+    app.dependency_overrides[get_rag_service] = FakeRAG
+    app.dependency_overrides[get_store] = lambda: store
+    with TestClient(app) as c:
+        c.post("/predict", json=GAME, headers={"X-Client": "agent"})
+        c.post("/rag/ask", json={"question": "How much is the fee?"})
+        logged = c.get("/requests").json()
+    app.dependency_overrides.clear()
+    assert [r["type"] for r in logged] == ["ask", "predict"] or {r["type"] for r in logged} == {"ask", "predict"}
+    pred = next(r for r in logged if r["type"] == "predict")
+    assert pred["client"] == "agent" and 0 <= pred["response"]["success_probability"] <= 1
+    ask = next(r for r in logged if r["type"] == "ask")
+    assert ask["client"] == "api" and ask["response"]["citations"]

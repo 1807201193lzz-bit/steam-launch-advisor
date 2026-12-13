@@ -110,11 +110,13 @@ class AgentState(TypedDict, total=False):
 @dataclass
 class AgentDeps:
     llm: Callable[[str, str, type[BaseModel]], BaseModel]   # (system, prompt, schema) -> parsed object
-    predictor: Any                                          # SuccessPredictor
+    predictor: Any                                          # SuccessPredictor (vocabularies and features only)
     similar: Any                                            # SimilarGames
     rag: Callable[[], Any]                                  # returns a RAGService (created lazily)
     store: Store
     today: Callable[[], date] = date.today
+    # tool predict_game_success: game fields -> prediction JSON from POST /predict (see agent/tools.py)
+    predict_api: Callable[[dict[str, Any]], dict[str, Any]] | None = None
 
 
 def step(name: str, tool: str | None, inp: Any, out: Any, started: float, error: str | None = None) -> dict:
@@ -247,8 +249,15 @@ def build_graph(deps: AgentDeps) -> StateGraph:
         t0 = time.time()
         game_input = GameInput(**{k: v for k, v in state["game"].items() if k != "name"})
         raw = game_input.to_raw()
-        prediction = predictor.predict_payload(raw)
-        trace = [step("predict", "predict_game_success", game_input.model_dump(mode="json"),
+        request = game_input.model_dump(mode="json")
+        try:
+            prediction = deps.predict_api(request)          # HTTP call to the model's endpoint, POST /predict
+        except Exception as exc:
+            reply = "Sorry, the prediction service did not respond, so I cannot assess the game right now."
+            return {"reply": reply, "status": "error", "prediction": None,
+                    "messages": [{"role": "assistant", "content": reply}],
+                    "trace": [step("predict", "predict_game_success", request, None, t0, repr(exc))]}
+        trace = [step("predict", "predict_game_success", {"endpoint": "POST /predict", "body": request},
                       {k: prediction[k] for k in ("success_probability", "risk_level", "segment")}, t0)]
         t1 = time.time()
         similar = deps.similar.find(predictor.features(raw))
@@ -356,7 +365,7 @@ def build_graph(deps: AgentDeps) -> StateGraph:
     graph.add_edge(START, "understand")
     graph.add_conditional_edges("understand", route_intent, ["answer_docs", "check_info", "small_talk"])
     graph.add_conditional_edges("check_info", route_info, ["ask_user", "predict"])
-    graph.add_edge("predict", "research")
+    graph.add_conditional_edges("predict", lambda st: "research" if st.get("prediction") else END, ["research", END])
     graph.add_edge("research", "draft_plan")
     graph.add_edge("draft_plan", "approval")
     graph.add_conditional_edges("approval", route_approval, ["execute", END])

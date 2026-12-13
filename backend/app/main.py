@@ -16,11 +16,11 @@ import uuid
 from contextlib import asynccontextmanager
 from functools import lru_cache
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import Response
 
 from app.config import settings
-from app.db import MemoryStore, MongoStore, Store
+from app.db import MemoryStore, MongoStore, Store, now_iso
 from app.ml.predictor import SuccessPredictor
 from app.schemas import (AgentChatInput, AgentConfirmInput, AgentOut, AskInput, AskOut, GameInput, PredictionOut,
                          SearchOut, SourceOut)
@@ -65,8 +65,10 @@ def _agent():
     from app.agent.graph import AgentDeps, LaunchAgent
     from app.agent.llm import StructuredLLM
     from app.ml.similar import SimilarGames
+    from app.agent.tools import PredictionAPI
     return LaunchAgent(AgentDeps(llm=StructuredLLM(), predictor=get_predictor(), similar=SimilarGames(),
-                                 rag=_rag_service, store=get_store()))
+                                 rag=_rag_service, store=get_store(),
+                                 predict_api=PredictionAPI(settings.predict_api_url)))
 
 
 def get_agent():
@@ -101,6 +103,15 @@ def options(predictor: SuccessPredictor = Depends(get_predictor)):
             "segments": cfg.segment_names, "doc_categories": DOC_CATEGORIES}
 
 
+def record(store: Store, kind: str, client: str | None, request: dict, response: dict) -> None:
+    """Keep every prediction / question in MongoDB (collection `requests`). Never fails the request itself."""
+    try:
+        store.log_request({"created_at": now_iso(), "type": kind, "client": client or "api",
+                           "request": request, "response": response})
+    except Exception:
+        log.exception("could not record the request")
+
+
 # ---------------------------------------------------------------- prediction
 @app.get("/model/info", tags=["prediction"])
 def model_info(predictor: SuccessPredictor = Depends(get_predictor)):
@@ -108,9 +119,17 @@ def model_info(predictor: SuccessPredictor = Depends(get_predictor)):
 
 
 @app.post("/predict", response_model=PredictionOut, tags=["prediction"])
-def predict(game: GameInput, predictor: SuccessPredictor = Depends(get_predictor)):
-    """Calibrated success probability, risk level, market segment and the main factors (SHAP)."""
-    return predictor.predict_payload(game.to_raw())
+def predict(game: GameInput, predictor: SuccessPredictor = Depends(get_predictor),
+            store: Store = Depends(get_store), x_client: str | None = Header(None)):
+    """Calibrated success probability, risk level, market segment and the main factors (SHAP).
+
+    Every call is stored in MongoDB (`requests`); the optional `X-Client` header says who called
+    (`ui`, `agent`, or `api` when absent).
+    """
+    result = predictor.predict_payload(game.to_raw())
+    record(store, "predict", x_client, game.model_dump(mode="json"),
+           {k: result[k] for k in ("success_probability", "risk_level", "segment")})
+    return result
 
 
 # ---------------------------------------------------------------- RAG
@@ -120,14 +139,22 @@ def _check_category(category: str | None) -> None:
 
 
 @app.post("/rag/ask", response_model=AskOut, tags=["documentation"])
-def rag_ask(body: AskInput, rag=Depends(get_rag_service)):
-    """Answer from the Steamworks documentation, citing sources as [n]; refuses when the docs lack the answer."""
+def rag_ask(body: AskInput, rag=Depends(get_rag_service), store: Store = Depends(get_store),
+            x_client: str | None = Header(None)):
+    """Answer from the Steamworks documentation, citing sources as [n]; refuses when the docs lack the answer.
+
+    Every answered question is stored in MongoDB (`requests`).
+    """
     _check_category(body.category)
     try:
-        return rag.ask(body.question, top_k=body.top_k, category=body.category).as_dict()
+        result = rag.ask(body.question, top_k=body.top_k, category=body.category).as_dict()
     except Exception as exc:
         log.exception("RAG question failed")
         raise HTTPException(502, f"the language model or database did not respond: {type(exc).__name__}") from exc
+    record(store, "ask", x_client, body.model_dump(mode="json"),
+           {"answer": result["answer"], "refused": result["refused"],
+            "citations": [s["url"] for s in result["citations"]]})
+    return result
 
 
 @app.post("/rag/search", response_model=SearchOut, tags=["documentation"])
@@ -166,6 +193,13 @@ def agent_confirm(body: AgentConfirmInput, agent=Depends(get_agent)):
         raise HTTPException(409, str(exc)) from exc
 
 
+# ---------------------------------------------------------------- history
+@app.get("/requests", tags=["history"])
+def list_requests(limit: int = 50, store: Store = Depends(get_store)):
+    """Most recent predictions and questions stored in MongoDB, newest first."""
+    return store.list_requests(min(max(limit, 1), 200))
+
+
 # ---------------------------------------------------------------- saved plans
 def _plan_or_404(plan_id: str, store: Store) -> dict:
     plan = store.get_plan(plan_id)
@@ -174,7 +208,7 @@ def _plan_or_404(plan_id: str, store: Store) -> dict:
     return plan
 
 
-@app.get("/plans", tags=["plans"])
+@app.get("/plans", tags=["history"])
 def list_plans(limit: int = 20, store: Store = Depends(get_store)):
     return store.list_plans(min(max(limit, 1), 100))
 

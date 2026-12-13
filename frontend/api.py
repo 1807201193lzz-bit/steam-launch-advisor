@@ -12,6 +12,7 @@ from typing import Any
 import requests
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000").rstrip("/")
+HEADERS = {"X-Client": "ui"}       # the backend records which requests came from the web UI
 
 
 class APIError(Exception):
@@ -20,7 +21,7 @@ class APIError(Exception):
 
 def _request(method: str, path: str, timeout: float = 30, **kwargs) -> requests.Response:
     try:
-        response = requests.request(method, f"{BACKEND_URL}{path}", timeout=timeout, **kwargs)
+        response = requests.request(method, f"{BACKEND_URL}{path}", timeout=timeout, headers=HEADERS, **kwargs)
     except requests.ConnectionError as exc:
         raise APIError(f"Cannot reach the backend at {BACKEND_URL}. Is it running?") from exc
     except requests.Timeout as exc:
@@ -67,6 +68,10 @@ def agent_confirm(thread_id: str, approve: bool) -> dict[str, Any]:
 
 def list_plans(limit: int = 50) -> list[dict[str, Any]]:
     return _request("GET", "/plans", params={"limit": limit}).json()
+
+
+def list_requests(limit: int = 50) -> list[dict[str, Any]]:
+    return _request("GET", "/requests", params={"limit": limit}).json()
 
 
 def get_plan(plan_id: str) -> dict[str, Any]:

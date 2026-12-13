@@ -12,7 +12,7 @@ pages = st.navigation([
     st.Page("views/agent.py", title="Agent", icon="🧭", default=True),
     st.Page("views/evaluate.py", title="Evaluate a game", icon="🎯"),
     st.Page("views/ask.py", title="Ask about Steam rules", icon="📚"),
-    st.Page("views/history.py", title="Saved plans", icon="🗂️"),
+    st.Page("views/history.py", title="History", icon="🗂️"),
 ])
 
 with st.sidebar:
