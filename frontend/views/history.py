@@ -5,26 +5,36 @@ import streamlit as st
 import api
 import ui
 
-st.title("🗂️ History")
-st.caption("Everything below is read from MongoDB through the backend API.")
+ui.page_header("MongoDB records", "History", glyph="db", subtitle=
+               "Saved launch plans and every prediction and documentation question, read from MongoDB through the "
+               "backend API.")
 
-plans_tab, log_tab = st.tabs(["Launch plans", "Request log"])
+try:
+    plans = api.list_plans()
+    log = api.list_requests(100)
+except api.APIError as exc:
+    ui.show_error(exc)
+    st.stop()
+
+by_agent = sum(r["client"] == "agent" for r in log)
+ui.stat_tiles([("flag", str(len(plans)), "Launch plans saved"),
+               ("layers", str(len(log)), "Recent requests logged"),
+               ("chart", str(sum(r["type"] == "predict" for r in log)), "Predictions"),
+               ("bot", str(by_agent), "Predictions by the agent's tool")])
+
+plans_tab, log_tab = st.tabs([":material/description: Launch plans", ":material/receipt_long: Request log"])
 
 with plans_tab:
-    try:
-        plans = api.list_plans()
-    except api.APIError as exc:
-        ui.show_error(exc)
-        plans = None
-    if plans == []:
-        st.info("No plans yet. Ask the agent for a launch plan and confirm it to save one.")
-    elif plans:
+    if not plans:
+        st.info("No plans yet. Ask the agent for a launch plan and approve it to save one.", icon=":material/info:")
+    else:
         rows = pd.DataFrame([{"created (UTC)": p["created_at"][:16].replace("T", " "), "game": p["game_name"],
                               "probability": p["prediction"]["success_probability"],
                               "outlook": p["prediction"]["risk_level"], "plan": p["plan"]["headline"],
                               "id": p["id"]} for p in plans])
         st.dataframe(rows, hide_index=True, use_container_width=True,
-                     column_config={"probability": st.column_config.NumberColumn("success chance", format="percent")})
+                     column_config={"probability": st.column_config.ProgressColumn(
+                         "success chance", format="percent", min_value=0, max_value=1)})
         labels = {p["id"]: f"{p['game_name']} · {p['created_at'][:10]} · {p['id']}" for p in plans}
         plan_id = st.selectbox("Open a plan", list(labels), format_func=labels.get)
         if plan_id:
@@ -37,16 +47,10 @@ with plans_tab:
                 ui.plan_view(plan)
 
 with log_tab:
-    st.caption("Every prediction and documentation question, with who sent it: the web UI (ui), "
-               "the agent's prediction tool (agent) or a direct API call (api).")
-    try:
-        log = api.list_requests(100)
-    except api.APIError as exc:
-        ui.show_error(exc)
-        log = None
-    if log == []:
-        st.info("No requests recorded yet.")
-    elif log:
+    st.caption("Who sent each request: the web UI (ui), the agent's prediction tool (agent) or a direct API call (api).")
+    if not log:
+        st.info("No requests recorded yet.", icon=":material/info:")
+    else:
         def summary(r):
             if r["type"] == "predict":
                 g, res = r["request"], r["response"]

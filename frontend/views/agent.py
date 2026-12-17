@@ -5,29 +5,31 @@ import api
 import ui
 
 EXAMPLES = [
-    "I'm making a pixel-art roguelike deckbuilder called Card Crawler. English only, Windows only.",
-    "Cozy farming sim for $14.99, releasing March 2027 on Windows and Mac, in English, German, "
-    "Simplified Chinese and Japanese, with 40 achievements and Steam Cloud.",
-    "What are the rules for screenshots on my store page?",
+    ("Roguelike deckbuilder",
+     "My first game is a pixel-art roguelike deckbuilder (Indie, Strategy). Price $19.99, English only, Windows "
+     "only, self-published, 12 achievements, 6 screenshots, planned release 15 October 2027."),
+    ("Cozy farming sim",
+     "Cozy farming sim for $14.99, releasing March 2027 on Windows and Mac, in English, German, Simplified Chinese "
+     "and Japanese, with 40 achievements and Steam Cloud."),
+    ("Ask a rule",
+     "How long must my Coming Soon page be live before release?"),
 ]
-
-st.title("🧭 Launch advisor agent")
-st.caption("Describe your game. The agent estimates its chance of success, looks up the relevant Steamworks "
-           "rules for its weak points and drafts a launch plan. Nothing is saved until you confirm.")
+AVATARS = {"user": ":material/person:", "assistant": ":material/smart_toy:"}
 
 state = st.session_state
 state.setdefault("thread_id", None)
 state.setdefault("chat", [])
 
 with st.sidebar:
-    if st.button("➕ New conversation", use_container_width=True):
+    st.write("")
+    if st.button("New conversation", icon=":material/add_comment:", use_container_width=True):
         state.thread_id, state.chat = None, []
         st.rerun()
 
 
 def send(message: str) -> None:
     state.chat.append({"role": "user", "text": message})
-    with st.spinner("The agent is working (prediction, documentation search, planning)…"):
+    with st.spinner("The agent is working: prediction, documentation search, planning…"):
         try:
             result = api.agent_chat(message, state.thread_id)
         except api.APIError as exc:
@@ -44,22 +46,43 @@ def confirm(approve: bool) -> None:
         except api.APIError as exc:
             state.chat.append({"role": "assistant", "text": f"⚠️ {exc}", "result": None})
             return
-    state.chat.append({"role": "user", "text": "✅ Approved" if approve else "❌ Rejected"})
+    state.chat.append({"role": "user", "text": "Approved: save the plan" if approve else "Rejected"})
     state.chat.append({"role": "assistant", "text": result["reply"], "result": result})
 
 
 if not state.chat:
-    st.markdown("**Try an example:**")
-    for i, example in enumerate(EXAMPLES):
-        if st.button(example, key=f"ex{i}"):
-            send(example)
-            st.rerun()
+    ui.hero("Model + Steamworks docs + your approval", "Turn your game idea", "into a launch plan.",
+            "Describe your game in a sentence or two. The agent estimates its chance of success, looks up the "
+            "Steamworks rules for its weak points and drafts a cited launch plan. Nothing is saved until you "
+            "approve it.")
+    ui.kpi_row([ui.kpi("db", "Training games", "90,144", "Steam releases 2014–2024"),
+                ui.kpi("chart", "PR-AUC vs. chance", "4.4×", "<span class='sla-up'>▲</span> better than chance"),
+                ui.kpi("book", "Doc passages", "572", "searchable passages from 50 pages"),
+                ui.kpi("check", "Cited answers", "17 / 17", "faithfulness 1.00 in evaluation")])
+    ui.section_label("How the agent works")
+    ui.how_it_works()
+    ui.section_label("Try an example")
+    with st.container(key="examples"):
+        cols = st.columns(len(EXAMPLES))
+        for i, (col, (title, text)) in enumerate(zip(cols, EXAMPLES)):
+            if col.button(f"**{title}**\n\n{ui.md(text)}\n\nRun this example →", key=f"ex{i}", use_container_width=True):
+                send(text)
+                st.rerun()
+
+if state.chat:
+    ui.page_header("Launch agent", "Your launch plan", "Answer the agent's questions in the chat; approve the "
+                   "plan at the end to save it with a PDF and a calendar file.", glyph="bot")
 
 for i, msg in enumerate(state.chat):
-    with st.chat_message(msg["role"]):
+    with st.chat_message(msg["role"], avatar=AVATARS[msg["role"]]):
         result = msg.get("result")
         if result and result.get("status") == "awaiting_confirmation":
             ui.plan_view(result)        # rich view instead of the plain-text plan
+        elif result and result.get("status") == "saved":
+            st.success(ui.md(msg["text"].split(". Calendar:")[0] + "."), icon=":material/check_circle:")
+        elif msg["role"] == "user":
+            with st.container(key=f"umsg{i}"):
+                st.markdown(ui.md(msg["text"]))
         else:
             st.markdown(ui.md(msg["text"]))
         if result:
@@ -69,14 +92,16 @@ for i, msg in enumerate(state.chat):
 
 last = state.chat[-1].get("result") if state.chat else None
 if last and last.get("status") == "awaiting_confirmation":
-    st.info("Save this plan to the database and create the calendar (.ics) and the PDF report?", icon="✋")
-    c1, c2 = st.columns(2)
-    if c1.button("✅ Confirm and save", type="primary", use_container_width=True):
-        confirm(True)
-        st.rerun()
-    if c2.button("❌ Reject", use_container_width=True):
-        confirm(False)
-        st.rerun()
-elif prompt := st.chat_input("Describe your game or ask about Steam's rules"):
+    with st.container(key="confirm"):
+        st.markdown("**Save this launch plan?** It is written to the database, and a PDF report and a calendar "
+                    "file (.ics) with the milestones are created.")
+        c1, c2, _ = st.columns([1, 1, 2])
+        if c1.button("Approve and save", icon=":material/check:", type="primary", use_container_width=True):
+            confirm(True)
+            st.rerun()
+        if c2.button("Reject", icon=":material/close:", use_container_width=True):
+            confirm(False)
+            st.rerun()
+elif prompt := st.chat_input("Describe your game: genre, price, languages, platforms, release date…"):
     send(prompt)
     st.rerun()

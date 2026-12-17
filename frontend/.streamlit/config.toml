@@ -1,0 +1,38 @@
+# Streamlit settings for the frontend. Streamlit reads this file from the working directory,
+# so start the app from the frontend folder (the Docker image does: WORKDIR /app).
+
+[client]
+toolbarMode = "minimal"          # hide the developer menu and the "Deploy" button
+
+[browser]
+gatherUsageStats = false
+
+[server]
+enableStaticServing = true       # serves frontend/static at /app/static (the background image)
+
+[theme]
+base = "light"
+primaryColor = "#4d63a3"
+backgroundColor = "#eef3f5"
+secondaryBackgroundColor = "#f4f8fa"
+textColor = "#14232d"
+borderColor = "#d5e1e7"
+showWidgetBorder = true
+linkColor = "#3f5591"
+linkUnderline = false
+baseRadius = "0.75rem"
+buttonRadius = "0.8rem"
+font = "'Instrument Sans':https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "'Instrument Serif':https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap, serif"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap, monospace"
+codeBackgroundColor = "#eef4f7"
+dataframeHeaderBackgroundColor = "#eaf1f4"
+greenColor = "#1f9a6b"
+orangeColor = "#c58610"
+redColor = "#d14d4d"
+blueColor = "#4d63a3"
+
+[theme.sidebar]
+backgroundColor = "#e9f1f3"
+secondaryBackgroundColor = "#f4f8fa"
+borderColor = "#d5e1e7"

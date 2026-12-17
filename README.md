@@ -66,13 +66,16 @@ cd backend
 ## Frontend (local development)
 
 ```powershell
-..\.venv\Scripts\python -m pip install -r frontend\requirements.txt
-..\.venv\Scripts\python -m streamlit run frontend\app.py      # http://localhost:8501 (backend must be running)
+.venv\Scripts\python -m pip install -r frontend\requirements.txt
+cd frontend; ..\.venv\Scripts\python -m streamlit run app.py   # http://localhost:8501 (backend must be running)
 ```
 
-Pages: **Agent** (chat, step trace, confirm / reject, downloads), **Evaluate a game** (form → prediction +
+Pages: **Launch agent** (chat, step trace, confirm / reject, downloads), **Evaluate a game** (form → prediction +
 SHAP chart), **Ask about Steam rules** (RAG answers with citations), **History** (saved plans and the request log from MongoDB).
-The frontend only talks to the backend over HTTP (`BACKEND_URL`).
+The frontend only talks to the backend over HTTP (`BACKEND_URL`). Its light frosted-glass theme (Instrument Serif /
+Instrument Sans) is set in `frontend/.streamlit/config.toml`, which Streamlit reads from the working directory: start
+it inside `frontend/`. The page background is chosen with `UI_BACKGROUND`: `sunset` (default, photo in
+`frontend/static/`), `dawn` (CSS gradient) or `aurora` (photo).
 
 ## Setup & run (Docker)
 
