@@ -37,13 +37,26 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, Field, ValidationError
 
-from app.agent.actions import calendar_ics, launch_milestones, report_pdf, research_queries
+from app.agent.actions import (calendar_ics, earliest_release, launch_milestones, report_pdf, research_queries,
+                               timeline_warnings)
 from app.db import Store, now_iso
+from app.ml.predictor import OUTLOOK_LABELS, SUCCESS_DEFINITION
 from app.schemas import GameInput
 
 REQUIRED = {"genres": "the genres (e.g. Indie, Strategy, RPG)", "price": "the launch price in USD (0 if free)",
             "release_date": "the planned release date in the future (a month is enough)"}
-QUESTIONS = {**REQUIRED, "platforms": "at least one platform (Windows, macOS or Linux)"}
+QUESTIONS = {**REQUIRED, "platforms": "at least one platform (Windows, macOS or Linux)",
+             "price_invalid": "a launch price between 0 (free) and 500 USD"}
+AGENT_ONLY = ("name", "store_page_live")       # conversation details that are not model inputs
+
+
+def is_missing(value: Any) -> bool:
+    """A required detail is missing when it was never given. 0 (a free game) and False are real answers."""
+    return value is None or value == "" or value == []
+
+
+def model_input(game: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in game.items() if k not in AGENT_ONLY}
 
 
 # ---------------------------------------------------------------- LLM output schemas
@@ -67,6 +80,7 @@ class GameDraft(BaseModel):
     self_published: bool | None = None
     mature_content: bool | None = None
     uses_ai: bool | None = None
+    store_page_live: bool | None = Field(None, description="true if the Coming Soon store page is already live")
 
 
 class Understanding(BaseModel):
@@ -100,6 +114,7 @@ class AgentState(TypedDict, total=False):
     similar: list[dict]
     sources: list[dict]
     milestones: list[dict]
+    notices: list[str]          # what the user must know about this plan: timeline conflicts, missing evidence
     plan: dict[str, Any]
     plan_id: str
     reply: str
@@ -143,7 +158,8 @@ game: only details stated in the LATEST message (leave others null). Rules:
   Spanish - Spain, Portuguese - Brazil, Russian, Korean, Traditional Chinese, Polish, Italian
 - release_date: YYYY-MM-DD. Today is {today}. If only a month is given use the 15th; without a year use
   the next such month in the future.
-- price in USD; "free" means 0. Platforms: set windows/mac/linux only if mentioned."""
+- price in USD; "free" means 0. Platforms: set windows/mac/linux only if mentioned.
+- store_page_live: true only if the user says the Steam store / Coming Soon page is already public."""
 
 PLAN_SYSTEM = """You are a Steam launch consultant. Write a concrete launch plan for an indie game.
 Use the model's prediction and factors to decide what matters, and use ONLY the numbered Steamworks
@@ -204,7 +220,8 @@ def build_graph(deps: AgentDeps) -> StateGraph:
 
     def small_talk(state: AgentState) -> dict:
         if state.get("intent") == "error":
-            reply = "Sorry, I could not process that message (the language model did not respond). Please try again."
+            reply = ("Sorry, the language model did not respond, so I could not read your message. Nothing was "
+                     "predicted or saved. Please try again in a moment.")
         else:
             reply = ("I help indie developers plan a Steam launch. Describe your game (genres, price, planned "
                      "release month, languages, platforms) and I will estimate its chance of success, look up the "
@@ -216,19 +233,21 @@ def build_graph(deps: AgentDeps) -> StateGraph:
     def check_info(state: AgentState) -> dict:
         t0 = time.time()
         game = dict(state.get("game") or {})
-        missing = [k for k in REQUIRED if not game.get(k)]
+        missing = [k for k in REQUIRED if is_missing(game.get(k))]
         if not missing:
             try:
                 if date.fromisoformat(game["release_date"]) <= deps.today():
                     missing.append("release_date")
                     game.pop("release_date")
-                GameInput(**{k: v for k, v in game.items() if k != "name"})
+                GameInput(**model_input(game))
             except (ValueError, ValidationError) as exc:
                 bad = ({str(e["loc"][0]) if e["loc"] else "platforms" for e in exc.errors()}
                        if isinstance(exc, ValidationError) else {"release_date"})
+                bad = {"price_invalid" if b == "price" else b for b in bad}   # e.g. a negative price
                 missing += [b for b in bad if b not in missing]
                 for b in bad:
-                    for key in (("windows", "mac", "linux") if b == "platforms" else (b,)):
+                    keys = {"platforms": ("windows", "mac", "linux"), "price_invalid": ("price",)}.get(b, (b,))
+                    for key in keys:
                         game.pop(key, None)
         assumed = [k for k in ("languages", "categories", "achievements", "screenshots", "description_length",
                                "developer_prior_games", "self_published") if k not in game]
@@ -247,7 +266,7 @@ def build_graph(deps: AgentDeps) -> StateGraph:
 
     def predict(state: AgentState) -> dict:
         t0 = time.time()
-        game_input = GameInput(**{k: v for k, v in state["game"].items() if k != "name"})
+        game_input = GameInput(**model_input(state["game"]))
         raw = game_input.to_raw()
         request = game_input.model_dump(mode="json")
         try:
@@ -263,19 +282,30 @@ def build_graph(deps: AgentDeps) -> StateGraph:
         similar = deps.similar.find(predictor.features(raw))
         trace.append(step("similar", "find_similar_games", prediction["segment"]["name"],
                           [g["name"] for g in similar], t1))
-        return {"prediction": prediction, "similar": similar,
-                "milestones": launch_milestones(game_input.release_date, deps.today()), "trace": trace}
+        milestones = launch_milestones(game_input.release_date, deps.today(),
+                                       bool(state["game"].get("store_page_live")))
+        notices = timeline_warnings(milestones)
+        trace.append(step("timeline", None, {"release": game_input.release_date.isoformat(),
+                                             "store_page_live": bool(state["game"].get("store_page_live"))},
+                          {"milestones": len(milestones), "warnings": notices,
+                           "earliest_release": earliest_release(deps.today(),
+                                                                bool(state["game"].get("store_page_live"))).isoformat()},
+                          t1))
+        return {"prediction": prediction, "similar": similar, "milestones": milestones, "notices": notices,
+                "trace": trace}
 
     def research(state: AgentState) -> dict:
         prediction = state["prediction"]
         queries = research_queries(prediction["top_negative_factors"], prediction["risk_level"])
         sources: list[dict] = []
         trace: list[dict] = []
+        failed = 0
         for q in queries:
             t0 = time.time()
             try:
                 found = deps.rag().retrieve(q["question"], top_k=2, category=q["category"])
             except Exception as exc:
+                failed += 1
                 trace.append(step("research", "search_steam_docs", q, None, t0, repr(exc)))
                 continue
             for s in found:
@@ -285,7 +315,17 @@ def build_graph(deps: AgentDeps) -> StateGraph:
                                 "content": s.content, "query": q["question"], "because": q["because"]})
             trace.append(step("research", "search_steam_docs", q,
                               [f"{s.title} > {s.section}" for s in found], t0))
-        return {"sources": sources, "trace": trace}
+        notices = list(state.get("notices") or [])       # keep the timeline warnings from predict
+        if queries and failed == len(queries):
+            notices.append("The Steamworks documentation search was unavailable, so this plan cites no Steam rules. "
+                           "Check any rule, fee or deadline in Steamworks before relying on it.")
+        elif failed:
+            notices.append(f"{failed} of {len(queries)} documentation searches failed; some actions may have no "
+                           "cited source.")
+        elif not sources:
+            notices.append("No matching Steamworks documentation was found for this game's weak factors, so the "
+                           "actions are general advice, not official rules.")
+        return {"sources": sources, "trace": trace, "notices": notices}
 
     def draft_plan(state: AgentState) -> dict:
         t0 = time.time()
@@ -303,6 +343,12 @@ def build_graph(deps: AgentDeps) -> StateGraph:
                   f"market segment: {pred['segment']['name']}\n\nModel factors (SHAP):\n{factors}\n\n"
                   f"Comparable successful games:\n{similar}\n\nTimeline already planned:\n{timeline}\n\n"
                   f"Steamworks excerpts:\n{excerpts}")
+        if not state["sources"]:
+            prompt += ("\n\nNO documentation excerpts are available. Do not state any Steam rule, fee, number or "
+                       "deadline as official; give general advice and say it must be checked in Steamworks.")
+        if state.get("notices"):
+            prompt += "\n\nThe user must also know:\n" + "\n".join(f"- {n}" for n in state["notices"])
+        notices = list(state.get("notices") or [])
         try:
             draft: PlanDraft = deps.llm(PLAN_SYSTEM, prompt, PlanDraft)
             plan = draft.model_dump()
@@ -313,9 +359,11 @@ def build_graph(deps: AgentDeps) -> StateGraph:
                           {"headline": plan["headline"], "actions": [a["title"] for a in plan["actions"]]}, t0)]
         except Exception as exc:      # degrade: a rule-based plan from the factors and excerpts
             plan = fallback_plan(state)
+            notices.append("The language model was unavailable, so this is a simpler rule-based plan built from the "
+                           "model's factors. You can try again later for a full plan.")
             trace = [step("draft_plan", "llm", "plan generation", "used rule-based fallback plan", t0, repr(exc))]
-        reply = format_plan_reply(state, plan)
-        return {"plan": plan, "reply": reply, "status": "awaiting_confirmation",
+        reply = format_plan_reply({**state, "notices": notices}, plan)
+        return {"plan": plan, "reply": reply, "status": "awaiting_confirmation", "notices": notices,
                 "messages": [{"role": "assistant", "content": reply}], "trace": trace}
 
     def approval(state: AgentState) -> dict:
@@ -335,8 +383,9 @@ def build_graph(deps: AgentDeps) -> StateGraph:
         game = state["game"]
         plan_id = uuid.uuid4().hex[:12]
         record = {"id": plan_id, "game_name": game.get("name") or "Untitled game", "created_at": now_iso(),
-                  "game": GameInput(**{k: v for k, v in game.items() if k != "name"}).model_dump(mode="json"),
+                  "game": GameInput(**model_input(game)).model_dump(mode="json"),
                   "prediction": state["prediction"], "plan": state["plan"], "milestones": state["milestones"],
+                  "notices": state.get("notices") or [],
                   "similar_games": state["similar"],
                   "sources": [{k: s[k] for k in ("number", "title", "section", "url")} for s in state["sources"]]}
         t0 = time.time()
@@ -384,8 +433,8 @@ def fallback_plan(state: AgentState) -> dict:
                 f"the success chance (impact {f['impact']:+.2f}).",
                 "what_to_do": "Review the linked Steamworks guidance and adjust this before launch.",
                 "sources": by_reason.get(f["label"], [])} for f in pred["top_negative_factors"][:4]]
-    outlook = {"high": "Good outlook", "moderate": "Mixed outlook", "low": "Weak outlook"}[pred["risk_level"]]
-    return {"headline": f"{outlook}: strengthen the weakest factors before launch",
+    outlook = OUTLOOK_LABELS[pred["risk_level"]]
+    return {"headline": f"Success chance {outlook}: strengthen the weakest factors before launch",
             "summary": f"Predicted success probability {pred['success_probability']:.0%}. "
                        "This plan was generated from the model's factors because the language model was unavailable.",
             "actions": actions}
@@ -393,18 +442,23 @@ def fallback_plan(state: AgentState) -> dict:
 
 def format_plan_reply(state: AgentState, plan: dict) -> str:
     pred = state["prediction"]
-    lines = [f"**Predicted success probability: {pred['success_probability']:.0%}** "
-             f"(risk level {pred['risk_level']}; {pred['recent_base_rate']:.0%} of 2023 releases succeeded). "
+    lines = [f"**Predicted success probability: {pred['success_probability']:.0%}**, "
+             f"{OUTLOOK_LABELS[pred['risk_level']]} ({pred['recent_base_rate']:.0%} of 2023 releases succeeded; "
+             f"success threshold {pred['decision_threshold']:.0%}; {SUCCESS_DEFINITION}). "
              f"Market segment: {pred['segment']['name']}.",
              "", "Lowering the chance: " + ", ".join(f"{f['label']} = {f['value']}" for f in pred["top_negative_factors"][:3]),
              "Raising the chance: " + ", ".join(f"{f['label']} = {f['value']}" for f in pred["top_positive_factors"][:3])]
     if state.get("assumed"):
         lines.append("Assumed defaults for: " + ", ".join(a.replace("_", " ") for a in state["assumed"]) + ".")
+    if state.get("notices"):
+        lines += ["", "**Please note**"] + [f"- {n}" for n in state["notices"]]
     lines += ["", f"### {plan['headline']}", plan["summary"], ""]
     for i, a in enumerate(plan["actions"], 1):
         refs = "".join(f"[{n}]" for n in a["sources"])
         lines.append(f"{i}. **{a['title']}** {refs}: {a['what_to_do']} _(Why: {a['why']})_")
-    lines += ["", "**Timeline**"] + [f"- {m['date']}: {m['title']}" for m in state["milestones"]]
+    lines += ["", "**Timeline**"] + [f"- {m['date']}: {m['title']}" + (f" (warning: {m['warning']})"
+                                                                         if m.get("warning") else "")
+                                       for m in state["milestones"]]
     if state["sources"]:
         lines += ["", "**Sources**"] + [f"[{s['number']}] {s['title']} > {s['section']}: {s['url']}" for s in state["sources"]]
     lines += ["", "Shall I save this plan and create the calendar (.ics) and the PDF report?"]
@@ -449,6 +503,7 @@ class LaunchAgent:
         if status in ("awaiting_confirmation", "approved", "saved", "rejected"):
             result.update(prediction=values.get("prediction"), plan=values.get("plan"),
                           milestones=values.get("milestones"), similar_games=values.get("similar"),
+                          notices=values.get("notices") or [],
                           sources=[{k: s[k] for k in ("number", "title", "section", "url")}
                                    for s in values.get("sources", [])])
         elif status == "answered":

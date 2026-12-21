@@ -12,6 +12,8 @@ from typing import Any
 
 from fpdf import FPDF
 
+from app.ml.predictor import OUTLOOK_LABELS, SUCCESS_DEFINITION
+
 DOCS = "https://partner.steamgames.com/doc/"
 
 # (feature prefix or name) -> (documentation search, category in the corpus)
@@ -54,7 +56,8 @@ def research_queries(negative_factors: list[dict], risk_level: str, max_queries:
             break
     question, category = BRANCH_QUERIES[risk_level]
     if all(q["question"] != question for q in queries):
-        queries.append({"question": question, "category": category, "because": f"{risk_level} risk launch"})
+        queries.append({"question": question, "category": category,
+                        "because": f"outlook: {OUTLOOK_LABELS[risk_level]}"})
     return queries
 
 
@@ -69,35 +72,68 @@ def _next_fest_before(release: date, today: date) -> date | None:
     return max(options) if options else None
 
 
-def launch_milestones(release: date, today: date | None = None) -> list[dict[str, Any]]:
+# Lead times. Rules and recommendations come from the Steamworks docs in docs_corpus/steamworks:
+STORE_REVIEW_DAYS = 10     # "submit your store page at least 7 business days before you want it live" (~10 days)
+COMING_SOON_MIN_DAYS = 14  # rule: "you must have a Coming Soon page up for at least two weeks before releasing"
+BUILD_REVIEW_LEAD = 30     # our planning lead time for the build review (the docs give no fixed number)
+
+
+def earliest_release(today: date, store_page_live: bool = False) -> date:
+    """First release date that leaves time for the store page review and two weeks of Coming Soon."""
+    return today + timedelta(days=(0 if store_page_live else STORE_REVIEW_DAYS) + COMING_SOON_MIN_DAYS)
+
+
+def launch_milestones(release: date, today: date | None = None, store_page_live: bool = False) -> list[dict[str, Any]]:
+    """Dated launch tasks. No task is placed in the past: when a lead time cannot be met any more, the task is
+    moved to the earliest possible day and gets a `warning`; `kind` tells a Steam rule from a recommendation
+    and from an estimated event date."""
     today = today or date.today()
-    store_page = max(release - timedelta(days=180), today + timedelta(days=7))
-    milestones = [
-        {"date": store_page - timedelta(days=10), "title": "Submit store page for review",
-         "detail": "Valve recommends submitting the store page at least 7 business days before it should go live.",
-         "source": DOCS + "store/review_process"},
-        {"date": store_page, "title": "Coming Soon page goes live (start collecting wishlists)",
-         "detail": "Rule: the Coming Soon page must be live at least two weeks before release; "
-                   "earlier gives more time to collect wishlists.",
-         "source": DOCS + "store/coming_soon"},
-    ]
+    milestones: list[dict[str, Any]] = []
+    if not store_page_live:
+        page_live = max(release - timedelta(days=180), today + timedelta(days=STORE_REVIEW_DAYS))
+        latest_allowed = release - timedelta(days=COMING_SOON_MIN_DAYS)
+        warning = None
+        if page_live > latest_allowed:
+            warning = (f"Conflict: the Coming Soon page must be live by {latest_allowed.isoformat()} (two weeks before "
+                       f"release), but with the store page review it can go live on {page_live.isoformat()} at the "
+                       f"earliest. Move the release to {earliest_release(today).isoformat()} or later.")
+        milestones += [
+            {"date": page_live - timedelta(days=STORE_REVIEW_DAYS), "title": "Submit store page for review",
+             "kind": "recommendation",
+             "detail": "Valve recommends submitting the store page at least 7 business days before it should go live.",
+             "source": DOCS + "store/review_process"},
+            {"date": page_live, "title": "Coming Soon page goes live (start collecting wishlists)", "kind": "rule",
+             "detail": "Rule: the Coming Soon page must be live at least two weeks before release; "
+                       "earlier gives more time to collect wishlists.",
+             "source": DOCS + "store/coming_soon", **({"warning": warning} if warning else {})},
+        ]
     fest = _next_fest_before(release, today)
     if fest:
-        milestones.append({"date": fest, "title": "Steam Next Fest (approximate date)",
+        milestones.append({"date": fest, "title": "Steam Next Fest (approximate date)", "kind": "estimate",
                            "detail": "Register a publicly playable demo; check Steamworks for the exact dates "
                                      "and registration deadline.", "source": DOCS + "marketing/upcoming_events/nextfest"})
+    build = release - timedelta(days=BUILD_REVIEW_LEAD)
+    build_warning = None
+    if build < today:
+        build = today
+        build_warning = (f"Less than {BUILD_REVIEW_LEAD} days are left before release: submit the release build for "
+                         "review as soon as possible, since the review may ask for changes.")
     milestones += [
-        {"date": release - timedelta(days=30), "title": "Submit release build for review",
-         "detail": "The build must pass review before the game can be released.",
-         "source": DOCS + "store/review_process"},
-        {"date": release, "title": "Release day (optional launch discount)",
+        {"date": build, "title": "Submit release build for review", "kind": "recommendation",
+         "detail": f"The build must pass review before the game can be released; plan about {BUILD_REVIEW_LEAD} days.",
+         "source": DOCS + "store/review_process", **({"warning": build_warning} if build_warning else {})},
+        {"date": release, "title": "Release day (optional launch discount)", "kind": "target",
          "detail": "Optional launch discount: must be set up before release, runs 7-14 days; Valve suggests about 10-15%.",
          "source": DOCS + "marketing/discounts"},
-        {"date": release + timedelta(days=30), "title": "30-day review of sales and reviews",
+        {"date": release + timedelta(days=30), "title": "30-day review of sales and reviews", "kind": "recommendation",
          "detail": "Compare wishlist conversion and review score; plan the first seasonal sale.",
          "source": DOCS + "marketing/discounts"},
     ]
     return sorted(({**m, "date": m["date"].isoformat()} for m in milestones), key=lambda m: m["date"])
+
+
+def timeline_warnings(milestones: list[dict[str, Any]]) -> list[str]:
+    return [m["warning"] for m in milestones if m.get("warning")]
 
 
 # ---------------------------------------------------------------- files
@@ -114,7 +150,9 @@ def calendar_ics(plan_id: str, game_name: str, milestones: list[dict]) -> str:
         lines += ["BEGIN:VEVENT", f"UID:{plan_id}-{i}@steam-launch-advisor", f"DTSTAMP:{stamp}",
                   f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}",
                   f"SUMMARY:{_ics_escape(f'{game_name}: {m['title']}')}",
-                  f"DESCRIPTION:{_ics_escape(m['detail'] + ' Source: ' + m.get('source', ''))}", "END:VEVENT"]
+                  f"DESCRIPTION:{_ics_escape(' '.join(filter(None, [m.get('warning'), m['detail'],
+                                                                     'Source: ' + m.get('source', '')])))}",
+                  "END:VEVENT"]
     lines.append("END:VCALENDAR")
     return "\r\n".join(lines) + "\r\n"
 
@@ -153,9 +191,13 @@ def report_pdf(plan: dict[str, Any]) -> bytes:
     heading(f"Steam launch plan: {plan['game_name']}", 16)
     para(f"Created {plan['created_at'][:10]}  |  plan id {plan['id']}", 8)
     heading("Prediction")
-    para(f"Success probability: {pred['success_probability']:.0%} (risk level: {pred['risk_level']}). "
-         f"For comparison, {pred['recent_base_rate']:.0%} of 2023 releases succeeded. "
-         f"Success = at least 100 reviews and 70% positive. Market segment: {pred['segment']['name']}.")
+    para(f"Success probability: {pred['success_probability']:.0%}, {OUTLOOK_LABELS[pred['risk_level']]} "
+         f"(2023 average {pred['recent_base_rate']:.0%}, success threshold {pred['decision_threshold']:.0%}). "
+         f"{SUCCESS_DEFINITION.capitalize()}. Market segment: {pred['segment']['name']}.")
+    if plan.get("notices"):
+        heading("Please note", 11)
+        for n in plan["notices"]:
+            para(f"- {n}", 9, "B")
     para("Main factors lowering the chance: " +
          "; ".join(f"{f['label']} = {f['value']}" for f in pred["top_negative_factors"]) + ".")
     para("Main factors raising the chance: " +
@@ -173,6 +215,8 @@ def report_pdf(plan: dict[str, Any]) -> bytes:
     heading("Timeline")
     for m in plan["milestones"]:
         para(f"{m['date']}  {m['title']}. {m['detail']}", 9)
+        if m.get("warning"):
+            para(f"   ! {m['warning']}", 9, "B")
     if plan.get("similar_games"):
         heading("Comparable successful games")
         for g in plan["similar_games"]:

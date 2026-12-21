@@ -43,6 +43,15 @@ BASE_LABELS = {
 RAW_VALUE_OF = {"log_price": "price", "log_about_length": "about_length"}
 
 
+# One wording for the three bands everywhere (API, chat, PDF, frontend). "risk_level" keeps its API values, but
+# "high" means a HIGH chance of success, so the text never says "risk". Boundaries are the model's own numbers:
+# p >= decision threshold -> high; 2023 base rate <= p < threshold -> moderate; p < base rate -> low.
+OUTLOOK_LABELS = {"high": "at or above the success threshold",
+                  "moderate": "at or above the 2023 average, below the success threshold",
+                  "low": "below the 2023 average"}
+SUCCESS_DEFINITION = "success = at least 100 reviews with at least 70% positive"
+
+
 @dataclass
 class Factor:
     feature: str
@@ -105,6 +114,9 @@ class SuccessPredictor:
             notes.append(f"Ignored Steam features (not known at launch, see the leakage analysis): {', '.join(ignored)}")
         return notes
 
+    def outlook(self, p: float) -> str:
+        return OUTLOOK_LABELS[self.risk_level(p)]
+
     def risk_level(self, p: float) -> str:
         if p >= self.threshold:
             return "high"
@@ -147,6 +159,7 @@ class SuccessPredictor:
         """The prediction as a plain dict (the /predict response and the agent's tool output)."""
         r = self.predict(game, top_k)
         return {"success_probability": round(r.probability, 4), "risk_level": r.risk_level,
+                "outlook": OUTLOOK_LABELS[r.risk_level],
                 "predicted_success": r.predicted_success, "decision_threshold": self.threshold,
                 "recent_base_rate": self.base_rate, "segment": {"id": r.segment_id, "name": r.segment_name},
                 "top_positive_factors": [f.as_dict() for f in r.top_positive],

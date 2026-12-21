@@ -30,7 +30,7 @@ with plans_tab:
     else:
         rows = pd.DataFrame([{"created (UTC)": p["created_at"][:16].replace("T", " "), "game": p["game_name"],
                               "probability": p["prediction"]["success_probability"],
-                              "outlook": p["prediction"]["risk_level"], "plan": p["plan"]["headline"],
+                              "outlook": ui.outlook_label(p["prediction"]["risk_level"]), "plan": p["plan"]["headline"],
                               "id": p["id"]} for p in plans])
         st.dataframe(rows, hide_index=True, use_container_width=True,
                      column_config={"probability": st.column_config.ProgressColumn(
@@ -55,7 +55,7 @@ with log_tab:
             if r["type"] == "predict":
                 g, res = r["request"], r["response"]
                 return (f"${g.get('price', 0):.2f} · {', '.join(g.get('genres', [])[:3])} → "
-                        f"{res['success_probability']:.0%} ({res['risk_level']})")
+                        f"{res['success_probability']:.0%} ({ui.outlook_label(res['risk_level'])})")
             res = r["response"]
             return f"{r['request']['question']} → {'refused' if res['refused'] else str(len(res['citations'])) + ' citation(s)'}"
 

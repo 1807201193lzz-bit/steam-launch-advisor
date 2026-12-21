@@ -23,10 +23,17 @@ import api
 RAISES, LOWERS = "Raises the chance", "Lowers the chance"
 BLUE, RED = "#3d84c6", "#d9585c"
 CYAN, TEAL, GREEN, AMBER, ROSE = "#4d63a3", "#2f8f86", "#1f9a6b", "#c58610", "#d14d4d"
-# risk band -> (label, colour, short explanation)
-BANDS = {"high": ("High chance", GREEN, "At or above the model's success threshold"),
-         "moderate": ("Moderate chance", AMBER, "Above the 2023 average, below the success threshold"),
-         "low": ("Low chance", ROSE, "Below the 2023 average success rate")}
+# outlook band (the API's risk_level; "high" = high chance of success) -> (label, colour, explanation).
+# Same boundaries and words as the backend (app/ml/predictor.py OUTLOOK_LABELS).
+BANDS = {"high": ("Above threshold", GREEN, "At or above the model's success threshold"),
+         "moderate": ("Above average", AMBER, "At or above the 2023 average, below the success threshold"),
+         "low": ("Below average", ROSE, "Below the 2023 average success rate")}
+KIND_LABELS = {"rule": "Steam rule", "recommendation": "Recommended", "estimate": "Estimated date",
+               "target": "Your target"}
+
+
+def outlook_label(risk_level: str) -> str:
+    return BANDS.get(risk_level, (risk_level,))[0]
 
 # 24x24 line icons
 ICONS = {
@@ -236,11 +243,16 @@ div[data-testid="stForm"] {border-radius: 20px; background: rgba(255,255,255,.55
 .sla-tl-date {font-size: .76rem; font-weight: 600; color: #4d63a3; letter-spacing: .02em;}
 .sla-tl-title {font-family: 'Instrument Serif', Georgia, serif; font-size: 1.3rem; color: #10202a; margin: 1px 0;
   line-height: 1.2;}
+.sla-tl-kind {margin-left: 8px; font-size: .68rem; font-weight: 600; letter-spacing: .04em; color: #5d707b;
+  background: rgba(255,255,255,.75); border: 1px solid #d5e1e7; border-radius: 999px; padding: 1px 8px;}
+.sla-tl-dot.warn {background: #c58610; border-color: #c58610; box-shadow: 0 0 0 5px rgba(197,134,16,.18);}
+.sla-tl-warn {font-size: .82rem; color: #8a5a00; background: rgba(245,181,68,.16); border: 1px solid rgba(197,134,16,.3);
+  border-radius: 10px; padding: 6px 10px; margin: 4px 0 6px; line-height: 1.45;}
 .sla-tl-detail {font-size: .83rem; color: #5d707b; line-height: 1.45;}
 
 /* similar games */
-.sla-games {display: grid; gap: 10px;}
-.sla-game {padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center;}
+.sla-games {display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr);}
+.sla-game {min-width: 0; padding: 12px 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center;}
 .sla-game-name {font-weight: 600; color: #14232d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 .sla-game-meta {font-size: .78rem; color: #6b7d88; margin-top: 2px;}
 .sla-game-rev {text-align: right; flex: none; font-size: .78rem; color: #6b7d88;}
@@ -464,8 +476,13 @@ def timeline(milestones: list[dict[str, Any]]) -> None:
         main = " main" if "Release day" in m["title"] else ""
         link = (f' <a href="{esc(m["source"])}" target="_blank" style="font-size:.76rem">Steamworks ↗</a>'
                 if m.get("source") else "")
-        items.append(f'<div class="sla-tl-item"><div class="sla-tl-dot{main}"></div>'
-                     f'<div class="sla-tl-date">{esc(m["date"])}</div><div class="sla-tl-title">{esc(m["title"])}</div>'
+        kind = (f'<span class="sla-tl-kind">{KIND_LABELS[m["kind"]]}</span>' if m.get("kind") in KIND_LABELS
+                else "")
+        warn = f'<div class="sla-tl-warn">⚠ {esc(m["warning"])}</div>' if m.get("warning") else ""
+        dot = " warn" if m.get("warning") else main
+        items.append(f'<div class="sla-tl-item"><div class="sla-tl-dot{dot}"></div>'
+                     f'<div class="sla-tl-date">{esc(m["date"])}{kind}</div>'
+                     f'<div class="sla-tl-title">{esc(m["title"])}</div>{warn}'
                      f'<div class="sla-tl-detail">{esc(m.get("detail", ""))}{link}</div></div>')
     raw(f'<div class="sla-tl">{"".join(items)}</div>')
 
@@ -488,6 +505,8 @@ def plan_view(result: dict[str, Any]) -> None:
     """Prediction, plan, timeline, similar games and sources of an agent result or a saved plan."""
     if result.get("prediction"):
         prediction_view(result["prediction"])
+    for notice in result.get("notices") or []:
+        st.warning(md(notice), icon=":material/warning:")
     sources = {s["number"]: s for s in result.get("sources") or []}
     plan = result.get("plan")
     if plan:

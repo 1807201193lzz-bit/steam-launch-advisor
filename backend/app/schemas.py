@@ -59,7 +59,10 @@ class FactorOut(BaseModel):
 
 class PredictionOut(BaseModel):
     success_probability: float = Field(description="Calibrated probability of >= 100 reviews and >= 70% positive")
-    risk_level: Literal["low", "moderate", "high"]
+    risk_level: Literal["low", "moderate", "high"] = Field(
+        description="Outlook band: high = at or above the success threshold, moderate = at or above the 2023 "
+                    "average, low = below the 2023 average (a chance of success, not a risk score)")
+    outlook: str = Field(description="The band in words, e.g. 'below the 2023 average'")
     predicted_success: bool
     decision_threshold: float
     recent_base_rate: float = Field(description="Share of 2023 releases that succeeded, for comparison")
@@ -119,4 +122,5 @@ class AgentOut(BaseModel):
     milestones: list[dict[str, Any]] | None = None
     similar_games: list[dict[str, Any]] | None = None
     sources: list[dict[str, Any]] | None = None
+    notices: list[str] | None = Field(None, description="Timeline conflicts and missing evidence the user must see")
     plan_id: str | None = None
