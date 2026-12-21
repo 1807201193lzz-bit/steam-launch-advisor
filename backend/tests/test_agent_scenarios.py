@@ -211,3 +211,48 @@ def test_pdf_lists_notices():
                       "plan": {"headline": "H", "summary": "S", "actions": []}, "milestones": [],
                       "notices": ["Check the store page review."]})
     assert pdf.startswith(b"%PDF")
+
+
+# ---------------------------------------------------------------- strategy simulation -> agent
+SCENARIO = {"price": 9.99, "release_date": LATER, "genres": ["Indie", "Strategy"], "categories": ["Single-player"],
+            "languages": ["English", "German", "French"], "audio_languages": [], "windows": True, "mac": True,
+            "linux": False, "achievements": 30, "screenshots": 10, "description_length": 1500, "required_age": 0,
+            "mature_content": False, "uses_ai": False, "developer_prior_games": 0, "publisher_prior_games": 0,
+            "self_published": True}
+
+
+def test_scenario_from_the_simulation_is_planned_without_the_llm_guessing(make):
+    agent, llm, _ = make({})                         # the LLM would understand nothing in this message
+    out = agent.chat("sim", "Plan the launch for Scenario A", game=SCENARIO)
+    assert out["status"] == "awaiting_confirmation"
+    assert not any("User's latest message" in p for p in llm.prompts)      # no understanding call
+    body = predict_body(out)
+    assert {k: body[k] for k in SCENARIO} == SCENARIO
+    assert out["trace"][0]["output"]["game"] == "given by the strategy simulation"
+
+
+def test_scenario_replaces_what_the_agent_knew(make):
+    agent, _, _ = make({"puzzle": game(genres=["Indie", "Casual"], price=19.99, release_date=LATER,
+                                       languages=["Japanese"])})
+    agent.chat("swap", "A puzzle game, $19.99, out in July")
+    agent.confirm("swap", approve=False)
+    out = agent.chat("swap", "Plan the launch for Scenario B", game=SCENARIO)
+    body = predict_body(out)
+    assert body["price"] == 9.99 and body["languages"] == ["English", "German", "French"]
+
+
+def test_agent_chat_endpoint_accepts_a_scenario(make):
+    from fastapi.testclient import TestClient
+    from app.main import app, get_agent, get_store
+    agent, _, store = make({})
+    app.dependency_overrides[get_agent] = lambda: agent
+    app.dependency_overrides[get_store] = lambda: store
+    try:
+        client = TestClient(app)
+        r = client.post("/agent/chat", json={"message": "Plan Scenario A", "game": SCENARIO})
+        assert r.status_code == 200 and r.json()["status"] == "awaiting_confirmation"
+        bad = client.post("/agent/chat", json={"message": "x", "game": {**SCENARIO, "price": -1}})
+        assert bad.status_code == 422                 # scenario details are validated like /predict input
+    finally:
+        app.dependency_overrides.clear()
+        app.dependency_overrides[get_store] = MemoryStore

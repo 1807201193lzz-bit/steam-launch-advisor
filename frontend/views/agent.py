@@ -27,11 +27,11 @@ with st.sidebar:
         st.rerun()
 
 
-def send(message: str) -> None:
+def send(message: str, game: dict | None = None) -> None:
     state.chat.append({"role": "user", "text": message})
     with st.spinner("The agent is working: prediction, documentation search, planning…"):
         try:
-            result = api.agent_chat(message, state.thread_id)
+            result = api.agent_chat(message, state.thread_id, game=game)
         except api.APIError as exc:
             state.chat.append({"role": "assistant", "text": f"⚠️ {exc}", "result": None})
             return
@@ -49,6 +49,19 @@ def confirm(approve: bool) -> None:
     state.chat.append({"role": "user", "text": "Approved: save the plan" if approve else "Rejected"})
     state.chat.append({"role": "assistant", "text": result["reply"], "result": result})
 
+
+def scenario_message(label: str, game: dict) -> str:
+    price = "free" if game["price"] == 0 else f"${game['price']:.2f}"
+    platforms = ", ".join(n for n, k in (("Windows", "windows"), ("macOS", "mac"), ("Linux", "linux")) if game[k])
+    return (f"Plan the launch for **{label}** from the strategy simulation: {', '.join(game['genres'])}, {price}, "
+            f"release {game['release_date']}, languages {', '.join(game['languages']) or 'none'}, {platforms}, "
+            f"{game['achievements']} achievements, {game['screenshots']} screenshots.")
+
+
+# A scenario chosen on the Evaluate page: start a new conversation with exactly those game details.
+if preset := state.pop("agent_preset", None):
+    state.thread_id, state.chat = None, []
+    send(scenario_message(preset["label"], preset["game"]), game=preset["game"])
 
 if not state.chat:
     ui.hero("Model + Steamworks docs + your approval", "Turn your game idea", "into a launch plan.",

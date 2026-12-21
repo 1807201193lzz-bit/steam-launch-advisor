@@ -178,7 +178,8 @@ def agent_chat(body: AgentChatInput, agent=Depends(get_agent)):
     awaiting_confirmation (a plan is ready; call /agent/confirm), error.
     """
     try:
-        return agent.chat(body.thread_id or uuid.uuid4().hex, body.message)
+        game = body.game.model_dump(mode="json") if body.game else None
+        return agent.chat(body.thread_id or uuid.uuid4().hex, body.message, game=game)
     except Exception as exc:
         log.exception("agent turn failed")
         raise HTTPException(502, f"the agent failed: {type(exc).__name__}") from exc

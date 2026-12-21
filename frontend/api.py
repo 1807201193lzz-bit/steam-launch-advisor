@@ -58,8 +58,10 @@ def ask(question: str, category: str | None = None, top_k: int | None = None) ->
                     json={"question": question, "category": category, "top_k": top_k}).json()
 
 
-def agent_chat(message: str, thread_id: str | None) -> dict[str, Any]:
-    return _request("POST", "/agent/chat", timeout=180, json={"message": message, "thread_id": thread_id}).json()
+def agent_chat(message: str, thread_id: str | None, game: dict[str, Any] | None = None) -> dict[str, Any]:
+    """One agent turn; `game` hands over complete game details (a scenario from the strategy simulation)."""
+    body = {"message": message, "thread_id": thread_id, **({"game": game} if game else {})}
+    return _request("POST", "/agent/chat", timeout=180, json=body).json()
 
 
 def agent_confirm(thread_id: str, approve: bool) -> dict[str, Any]:

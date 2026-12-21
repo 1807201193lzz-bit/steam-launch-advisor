@@ -106,6 +106,7 @@ class PlanDraft(BaseModel):
 class AgentState(TypedDict, total=False):
     messages: Annotated[list[dict], operator.add]
     game: dict[str, Any]
+    preset_game: bool           # this turn came with complete game details (strategy simulation): skip the LLM
     intent: str
     question: str
     missing: list[str]
@@ -185,6 +186,10 @@ def build_graph(deps: AgentDeps) -> StateGraph:
     def understand(state: AgentState) -> dict:
         t0 = time.time()
         message = state["messages"][-1]["content"]
+        if state.get("preset_game"):
+            return {"intent": "evaluate_game", "question": message, "preset_game": False,
+                    "trace": [step("understand", None, message,
+                                   {"intent": "evaluate_game", "game": "given by the strategy simulation"}, t0)]}
         last_assistant = next((m["content"] for m in reversed(state["messages"][:-1]) if m["role"] == "assistant"), "")
         system = UNDERSTAND_SYSTEM.format(genres=", ".join(cfg.genre_vocab), categories=", ".join(cfg.category_vocab),
                                           today=deps.today().isoformat())
@@ -477,7 +482,8 @@ class LaunchAgent:
     def pending_confirmation(self, thread_id: str) -> bool:
         return bool(self.graph.get_state(self._config(thread_id)).next)
 
-    def chat(self, thread_id: str, message: str) -> dict:
+    def chat(self, thread_id: str, message: str, game: dict[str, Any] | None = None) -> dict:
+        """One user turn. `game` (complete details, e.g. a simulated scenario) replaces what the agent knew."""
         config = self._config(thread_id)
         if self.pending_confirmation(thread_id):
             result = self._result(thread_id, 0)
@@ -485,7 +491,10 @@ class LaunchAgent:
             result["trace"] = []
             return result
         before = len(self.graph.get_state(config).values.get("trace", []))
-        self.graph.invoke({"messages": [{"role": "user", "content": message}]}, config)
+        update: dict[str, Any] = {"messages": [{"role": "user", "content": message}]}
+        if game:
+            update.update(game=dict(game), preset_game=True)
+        self.graph.invoke(update, config)
         return self._finish(thread_id, before, message)
 
     def confirm(self, thread_id: str, approve: bool) -> dict:

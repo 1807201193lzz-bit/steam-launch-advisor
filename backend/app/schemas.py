@@ -105,6 +105,8 @@ class AgentChatInput(BaseModel):
     message: str = Field(min_length=1, max_length=4000,
                          examples=["Pixel-art roguelike deckbuilder, $19.99, English only, release in October"])
     thread_id: str | None = Field(None, max_length=64, description="omit to start a new conversation")
+    game: GameInput | None = Field(None, description="Complete game details, e.g. a scenario chosen in the strategy "
+                                                     "simulation; the agent then plans for exactly this game")
 
 
 class AgentConfirmInput(BaseModel):

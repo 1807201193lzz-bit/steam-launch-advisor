@@ -71,7 +71,8 @@ cd frontend; ..\.venv\Scripts\python -m streamlit run app.py   # http://localhos
 ```
 
 Pages: **Launch agent** (chat, step trace, confirm / reject, downloads), **Evaluate a game** (form → prediction +
-SHAP chart), **Ask about Steam rules** (RAG answers with citations), **History** (saved plans and the request log from MongoDB).
+SHAP chart, then a strategy simulation: edit scenarios A and B, compare all three via `/predict` in percentage points,
+and hand the chosen scenario to the agent, which plans for exactly those details via `POST /agent/chat` with `game`), **Ask about Steam rules** (RAG answers with citations), **History** (saved plans and the request log from MongoDB).
 The frontend only talks to the backend over HTTP (`BACKEND_URL`). Its light frosted-glass theme (Instrument Serif /
 Instrument Sans) is set in `frontend/.streamlit/config.toml`, which Streamlit reads from the working directory: start
 it inside `frontend/`. The page background is chosen with `UI_BACKGROUND`: `sunset` (default, photo in
