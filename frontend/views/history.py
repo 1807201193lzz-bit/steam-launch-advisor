@@ -6,7 +6,7 @@ import api
 import ui
 
 ui.page_header("MongoDB records", "History", glyph="db", subtitle=
-               "Saved launch plans and every prediction and documentation question, read from MongoDB through the "
+               "Saved launch plans and every prediction and documentation question, returned through the "
                "backend API.")
 
 try:
@@ -17,7 +17,7 @@ except api.APIError as exc:
     st.stop()
 
 by_agent = sum(r["client"] == "agent" for r in log)
-ui.stat_tiles([("flag", str(len(plans)), "Launch plans saved"),
+ui.stat_tiles([("flag", str(len(plans)), "Recent plans"),
                ("layers", str(len(log)), "Recent requests logged"),
                ("chart", str(sum(r["type"] == "predict" for r in log)), "Predictions"),
                ("bot", str(by_agent), "Predictions by the agent's tool")])
@@ -29,12 +29,12 @@ with plans_tab:
         st.info("No plans yet. Ask the agent for a launch plan and approve it to save one.", icon=":material/info:")
     else:
         rows = pd.DataFrame([{"created (UTC)": p["created_at"][:16].replace("T", " "), "game": p["game_name"],
-                              "probability": p["prediction"]["success_probability"],
+                              "probability": 100 * p["prediction"]["success_probability"],
                               "outlook": ui.outlook_label(p["prediction"]["risk_level"]), "plan": p["plan"]["headline"],
                               "id": p["id"]} for p in plans])
         st.dataframe(rows, hide_index=True, use_container_width=True,
                      column_config={"probability": st.column_config.ProgressColumn(
-                         "success chance", format="percent", min_value=0, max_value=1)})
+                         "success chance", format="%.1f%%", min_value=0, max_value=100)})
         labels = {p["id"]: f"{p['game_name']} · {p['created_at'][:10]} · {p['id']}" for p in plans}
         plan_id = st.selectbox("Open a plan", list(labels), format_func=labels.get)
         if plan_id:
@@ -55,7 +55,7 @@ with log_tab:
             if r["type"] == "predict":
                 g, res = r["request"], r["response"]
                 return (f"${g.get('price', 0):.2f} · {', '.join(g.get('genres', [])[:3])} → "
-                        f"{res['success_probability']:.0%} ({ui.outlook_label(res['risk_level'])})")
+                        f"{res['success_probability']:.1%} ({ui.outlook_label(res['risk_level'])})")
             res = r["response"]
             return f"{r['request']['question']} → {'refused' if res['refused'] else str(len(res['citations'])) + ' citation(s)'}"
 

@@ -27,11 +27,28 @@ with st.sidebar:
         st.rerun()
 
 
+STEPS = {"understand": "Understand the request", "check_info": "Check game details",
+         "predict": "Run the model and calculate SHAP factors", "research": "Search Steamworks",
+         "draft_plan": "Prepare the launch strategy", "answer_docs": "Check documentation",
+         "ask_user": "Identify missing details", "small_talk": "Prepare reply"}
+
+
 def send(message: str, game: dict | None = None) -> None:
     state.chat.append({"role": "user", "text": message})
-    with st.spinner("The agent is working: prediction, documentation search, planning…"):
+    with st.status("Working on your request…", expanded=True) as progress:
         try:
-            result = api.agent_chat(message, state.thread_id, game=game)
+            for event in api.agent_events(message, state.thread_id, game):
+                if event["type"] == "result":
+                    result = event["result"]
+                    break
+                label = STEPS.get(event["node"], event["node"])
+                marker = "⚠" if event["warning"] else "✓"
+                st.write(f"{marker} {label} · {event['seconds']:.1f}s elapsed")
+                next_step = {"check_info": "Checking the proposal…", "predict": "Searching Steamworks…",
+                             "research": "Drafting the plan…"}
+                if event["node"] in next_step and not event["warning"]:
+                    progress.update(label=next_step[event["node"]])
+            progress.update(label="Response ready", state="complete")
         except api.APIError as exc:
             state.chat.append({"role": "assistant", "text": f"⚠️ {exc}", "result": None})
             return
@@ -44,8 +61,8 @@ def confirm(approve: bool) -> None:
         try:
             result = api.agent_confirm(state.thread_id, approve)
         except api.APIError as exc:
-            state.chat.append({"role": "assistant", "text": f"⚠️ {exc}", "result": None})
-            return
+            ui.show_error(exc)
+            st.stop()
     state.chat.append({"role": "user", "text": "Approved: save the plan" if approve else "Rejected"})
     state.chat.append({"role": "assistant", "text": result["reply"], "result": result})
 
@@ -62,18 +79,16 @@ def scenario_message(label: str, game: dict) -> str:
 if preset := state.pop("agent_preset", None):
     state.thread_id, state.chat = None, []
     send(scenario_message(preset["label"], preset["game"]), game=preset["game"])
+    st.rerun()
 
 if not state.chat:
-    ui.hero("Model + Steamworks docs + your approval", "Turn your game idea", "into a launch plan.",
-            "Describe your game in a sentence or two. The agent estimates its chance of success, looks up the "
-            "Steamworks rules for its weak points and drafts a cited launch plan. Nothing is saved until you "
-            "approve it.")
-    ui.kpi_row([ui.kpi("db", "Training games", "90,144", "Steam releases 2014–2024"),
-                ui.kpi("chart", "PR-AUC vs. chance", "4.4×", "<span class='sla-up'>▲</span> better than chance"),
-                ui.kpi("book", "Doc passages", "572", "searchable passages from 50 pages"),
-                ui.kpi("check", "Cited answers", "17 / 17", "faithfulness 1.00 in evaluation")])
-    ui.section_label("How the agent works")
-    ui.how_it_works()
+    ui.hero("Steam launch advisor", "Turn your game idea", "into a launch plan.",
+            "Share your genre, price and release date. Get a forecast and a plan you can review before saving.")
+    with st.container(key="launch_prompt"):
+        if first := st.chat_input("Try a $14.99 adventure game launching next June on Windows…", key="first"):
+            send(first)
+            st.rerun()
+    st.caption("Requests and predictions are logged. A launch plan is saved only after approval.")
     ui.section_label("Try an example")
     with st.container(key="examples"):
         cols = st.columns(len(EXAMPLES))
@@ -82,9 +97,24 @@ if not state.chat:
                 send(text)
                 st.rerun()
 
+    ui.kpi_row([ui.kpi("db", "Games analysed", "90,144", "58,999 used to train the model"),
+                ui.kpi("chart", "PR-AUC lift", "4.4×", "2024 test vs. chance"),
+                ui.kpi("book", "Doc passages", "572", "50 Steamworks pages"),
+                ui.kpi("check", "Answers with citations", "17 / 17", "Answerable test cases · v1.0.0")])
+    ui.section_label("How the agent works")
+    ui.how_it_works()
+
 if state.chat:
-    ui.page_header("Launch agent", "Your launch plan", "Answer the agent's questions in the chat; approve the "
-                   "plan at the end to save it with a PDF and a calendar file.", glyph="bot")
+    current = state.chat[-1].get("result") or {}
+    title, subtitle = {
+        "awaiting_confirmation": ("Your launch plan", "Review the strategy and supporting evidence before saving."),
+        "saved": ("Plan saved", "Download your report and calendar below."),
+        "needs_info": ("Game details", "Complete your proposal in the chat below."),
+        "rejected": ("Revise your plan", "Tell the advisor what to change."),
+        "answered": ("Steamworks guidance" if current.get("sources") else "Advisor response",
+                     "Ask a follow-up question or describe your game."),
+    }.get(current.get("status"), ("Launch advisor", "Review the message below."))
+    ui.page_header("Launch agent", title, subtitle, glyph="bot")
 
 for i, msg in enumerate(state.chat):
     with st.chat_message(msg["role"], avatar=AVATARS[msg["role"]]):
@@ -115,6 +145,6 @@ if last and last.get("status") == "awaiting_confirmation":
         if c2.button("Reject", icon=":material/close:", use_container_width=True):
             confirm(False)
             st.rerun()
-elif prompt := st.chat_input("Describe your game: genre, price, languages, platforms, release date…"):
+elif state.chat and (prompt := st.chat_input("Describe your game: genre, price, languages, platforms, release date…")):
     send(prompt)
     st.rerun()

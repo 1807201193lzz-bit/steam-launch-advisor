@@ -343,8 +343,8 @@ def build_graph(deps: AgentDeps) -> StateGraph:
                             f"{g['reviews']} reviews)" for g in state["similar"])
         timeline = "\n".join(f"- {m['date']}: {m['title']}" for m in state["milestones"])
         prompt = (f"{BRANCH_INSTRUCTIONS[pred['risk_level']]}\n\nGame: {game}\n"
-                  f"Predicted success probability: {pred['success_probability']:.0%} (2023 average "
-                  f"{pred['recent_base_rate']:.0%}, success threshold {pred['decision_threshold']:.0%}); "
+                  f"Predicted success probability: {pred['success_probability']:.1%} (2023 average "
+                  f"{pred['recent_base_rate']:.1%}, success threshold {pred['decision_threshold']:.1%}); "
                   f"market segment: {pred['segment']['name']}\n\nModel factors (SHAP):\n{factors}\n\n"
                   f"Comparable successful games:\n{similar}\n\nTimeline already planned:\n{timeline}\n\n"
                   f"Steamworks excerpts:\n{excerpts}")
@@ -440,16 +440,16 @@ def fallback_plan(state: AgentState) -> dict:
                 "sources": by_reason.get(f["label"], [])} for f in pred["top_negative_factors"][:4]]
     outlook = OUTLOOK_LABELS[pred["risk_level"]]
     return {"headline": f"Success chance {outlook}: strengthen the weakest factors before launch",
-            "summary": f"Predicted success probability {pred['success_probability']:.0%}. "
+            "summary": f"Predicted success probability {pred['success_probability']:.1%}. "
                        "This plan was generated from the model's factors because the language model was unavailable.",
             "actions": actions}
 
 
 def format_plan_reply(state: AgentState, plan: dict) -> str:
     pred = state["prediction"]
-    lines = [f"**Predicted success probability: {pred['success_probability']:.0%}**, "
-             f"{OUTLOOK_LABELS[pred['risk_level']]} ({pred['recent_base_rate']:.0%} of 2023 releases succeeded; "
-             f"success threshold {pred['decision_threshold']:.0%}; {SUCCESS_DEFINITION}). "
+    lines = [f"**Predicted success probability: {pred['success_probability']:.1%}**, "
+             f"{OUTLOOK_LABELS[pred['risk_level']]} ({pred['recent_base_rate']:.1%} of 2023 releases succeeded; "
+             f"success threshold {pred['decision_threshold']:.1%}; {SUCCESS_DEFINITION}). "
              f"Market segment: {pred['segment']['name']}.",
              "", "Lowering the chance: " + ", ".join(f"{f['label']} = {f['value']}" for f in pred["top_negative_factors"][:3]),
              "Raising the chance: " + ", ".join(f"{f['label']} = {f['value']}" for f in pred["top_positive_factors"][:3])]
@@ -484,18 +484,33 @@ class LaunchAgent:
 
     def chat(self, thread_id: str, message: str, game: dict[str, Any] | None = None) -> dict:
         """One user turn. `game` (complete details, e.g. a simulated scenario) replaces what the agent knew."""
+        for event in self.chat_events(thread_id, message, game):
+            if event["type"] == "result":
+                return event["result"]
+        raise RuntimeError("Agent stopped without a result")
+
+    def chat_events(self, thread_id: str, message: str, game: dict[str, Any] | None = None):
+        """Emit completed graph nodes without exposing intermediate state or model prompts."""
         config = self._config(thread_id)
         if self.pending_confirmation(thread_id):
             result = self._result(thread_id, 0)
             result["reply"] = "Please confirm or reject the plan above first."
             result["trace"] = []
-            return result
+            yield {"type": "result", "result": result}
+            return
         before = len(self.graph.get_state(config).values.get("trace", []))
         update: dict[str, Any] = {"messages": [{"role": "user", "content": message}]}
         if game:
             update.update(game=dict(game), preset_game=True)
-        self.graph.invoke(update, config)
-        return self._finish(thread_id, before, message)
+        start = time.monotonic()
+        for changes in self.graph.stream(update, config, stream_mode="updates"):
+            for node, output in changes.items():
+                if node.startswith("__"):
+                    continue
+                traces = (output or {}).get("trace", [])
+                yield {"type": "step", "node": node, "seconds": round(time.monotonic() - start, 2),
+                       "warning": any(t.get("error") for t in traces)}
+        yield {"type": "result", "result": self._finish(thread_id, before, message)}
 
     def confirm(self, thread_id: str, approve: bool) -> dict:
         if not self.pending_confirmation(thread_id):

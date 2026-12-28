@@ -33,7 +33,7 @@ from haystack_integrations.components.retrievers.mongodb_atlas import MongoDBAtl
 
 from app.config import collection_name, settings  # noqa: E402
 from app.rag.embedding import query_embedder  # noqa: E402
-from app.rag.pipeline import RAGService  # noqa: E402
+from app.rag.pipeline import GENERATION_OPTIONS, RAGService  # noqa: E402
 from app.rag.store import get_document_store  # noqa: E402
 
 EVAL_DIR = BACKEND / "eval"
@@ -85,7 +85,7 @@ def is_relevant(source, question: dict) -> bool:
 
 def make_service(words: int, overlap: int, top_k: int, embedder: CachedQueryEmbedder) -> RAGService:
     store = get_document_store(collection_name(words, overlap))
-    generator = GoogleGenAIChatGenerator(model=settings.chat_model, generation_kwargs={"temperature": 0.1})
+    generator = GoogleGenAIChatGenerator(model=settings.chat_model, generation_kwargs=dict(GENERATION_OPTIONS))
     return RAGService(embedder, MongoDBAtlasEmbeddingRetriever(document_store=store), generator, top_k=top_k)
 
 
@@ -117,7 +117,7 @@ def evaluate_retrieval(questions, embedder) -> dict:
 # Free-tier quotas are small (the judge model allows ~20 calls a day), so:
 #   * every answer and every judgement is cached in GEN_CACHE, and a rerun resumes where it stopped;
 #   * the judge checks all answers of one run in a single call (5 judge calls in total).
-GEN_CACHE = BACKEND / "outputs" / "generation_cache.json"
+GEN_CACHE = BACKEND / "outputs" / "generation_cache_v11.json"
 
 JUDGE_PROMPT = """You check whether answers are faithful to their source excerpts.
 Below are several CASES. For each case, split the ANSWER into its individual factual claims

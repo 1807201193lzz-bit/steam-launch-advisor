@@ -6,6 +6,7 @@ backend's REST API, whose address comes from the BACKEND_URL environment variabl
 """
 from __future__ import annotations
 
+import json
 import os
 from typing import Any
 
@@ -83,3 +84,25 @@ def get_plan(plan_id: str) -> dict[str, Any]:
 def plan_file(plan_id: str, kind: str) -> bytes:
     """kind: 'calendar.ics' or 'report.pdf'"""
     return _request("GET", f"/plans/{plan_id}/{kind}").content
+
+
+def services():
+    return _request("GET", "/services", timeout=10).json()
+
+
+def agent_events(message, thread_id, game=None):
+    body = {"message": message, "thread_id": thread_id, "game": game}
+    try:
+        with _request("POST", "/agent/chat/stream", timeout=180, json=body, stream=True) as response:
+            for line in response.iter_lines(chunk_size=1):
+                if not line:
+                    continue
+                event = json.loads(line)
+                if event["type"] == "error":
+                    raise APIError("The advisor stopped. Please retry your request.")
+                yield event
+                if event["type"] == "result":
+                    return
+    except (requests.RequestException, ValueError) as exc:
+        raise APIError("Lost the connection to the advisor. Please try again.") from exc
+    raise APIError("The advisor disconnected before returning a result.")

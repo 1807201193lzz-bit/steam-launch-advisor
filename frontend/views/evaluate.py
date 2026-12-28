@@ -24,7 +24,7 @@ except api.APIError as exc:
     ui.show_error(exc)
     st.stop()
 
-with st.form("game", border=False):
+with st.container(key="base_game_editor"):
     left, right = st.columns(2, gap="medium")
     with left:
         with st.container(border=True):
@@ -33,7 +33,7 @@ with st.form("game", border=False):
             categories = st.multiselect("Steam features", opts["categories"], default=["Single-player"])
             c1, c2 = st.columns(2)
             price = c1.number_input("Price (USD, 0 = free)", 0.0, 500.0, 14.99, step=1.0)
-            release = c2.date_input("Planned release date", date.today() + timedelta(days=180))
+            release = c2.date_input("Planned release date", date.today() + timedelta(days=180), min_value=date.today() + timedelta(days=1))
             c1, c2 = st.columns(2)
             required_age = c1.number_input("Required age", 0, 21, 0)
             with c2:
@@ -62,14 +62,17 @@ with st.form("game", border=False):
             screenshots = c2.number_input("Screenshots", 0, 200, 8)
             description = c3.number_input("Description", 0, 100000, 1500, step=100,
                                           help="Length of the store description in characters")
-    submitted = st.form_submit_button("Estimate success", type="primary", icon=":material/query_stats:")
+    submitted = st.button("Estimate success", type="primary", icon=":material/query_stats:")
 
+game = {"price": price, "release_date": release.isoformat(), "genres": genres, "categories": categories,
+        "languages": languages, "audio_languages": audio, "windows": windows, "mac": mac, "linux": linux,
+        "achievements": achievements, "screenshots": screenshots, "description_length": description,
+        "required_age": required_age, "mature_content": mature, "uses_ai": uses_ai,
+        "developer_prior_games": dev_prior, "publisher_prior_games": pub_prior, "self_published": self_published}
+
+state = st.session_state
 if submitted:
-    game = {"price": price, "release_date": release.isoformat(), "genres": genres, "categories": categories,
-            "languages": languages, "audio_languages": audio, "windows": windows, "mac": mac, "linux": linux,
-            "achievements": achievements, "screenshots": screenshots, "description_length": description,
-            "required_age": required_age, "mature_content": mature, "uses_ai": uses_ai,
-            "developer_prior_games": dev_prior, "publisher_prior_games": pub_prior, "self_published": self_published}
+    state.last_prediction = state.sim_results = None
     with st.spinner("Scoring the game…"):
         try:
             st.session_state.last_prediction = api.predict(game)
@@ -77,7 +80,10 @@ if submitted:
         except api.APIError as exc:
             ui.show_error(exc)
 
-state = st.session_state
+if state.get("last_prediction") and state.get("base_game") != game:
+    state.last_prediction = state.sim_results = None
+    state.sim_base = None
+    st.info("Game details changed. Estimate again to update your baseline and scenarios.")
 pred, base = state.get("last_prediction"), state.get("base_game")
 if pred:
     ui.section_label("Result")
@@ -147,10 +153,10 @@ def delta(points: float) -> str:
 
 if pred and base:
     base_id = json.dumps(base, sort_keys=True)
-    if state.get("sim_base") != base_id:              # a new evaluation: both scenarios start from it again
+    if state.get("sim_base") != base_id or "A_price" not in state:              # a new evaluation: both scenarios start from it again
         for name in SCENARIOS:
             load_scenario(name, base)
-        state.sim_base, state.sim_results = base_id, None
+        state.sim_base, state.sim_results, state.comparison_stale = base_id, None, False
 
     ui.section_label("Compare launch strategies")
     st.caption("Scenarios A and B start as copies of the game above. Change one group of decisions in each "
@@ -161,11 +167,25 @@ if pred and base:
         scenario_editor("A")
     with col_b:
         scenario_editor("B")
-    c1, c2, _ = st.columns([1.2, 1, 2])
+    c1, c2, c3 = st.columns(3)
+
+    def reset_scenarios():
+        for name in SCENARIOS:
+            load_scenario(name, base)
+        state.sim_results = None
+        state.comparison_stale = False
+
+    c3.button("Reset scenarios", icon=":material/restart_alt:", on_click=reset_scenarios, use_container_width=True)
+    current = {"Original": base, **{f"Scenario {n}": read_scenario(n, base) for n in SCENARIOS}}
+    if state.sim_results and state.sim_results["games"] != current:
+        state.sim_results = None
+        state.comparison_stale = True
     c2.button("Copy A into B", icon=":material/content_copy:", use_container_width=True,
               on_click=lambda: load_scenario("B", read_scenario("A", base)))
     if c1.button("Compare scenarios", type="primary", icon=":material/compare_arrows:", use_container_width=True):
-        games = {"Original": base, **{f"Scenario {n}": read_scenario(n, base) for n in SCENARIOS}}
+        games = current
+        state.sim_results = None
+        state.comparison_stale = False
         with st.spinner("Scoring the scenarios…"):
             try:
                 state.sim_results = {"games": games, "preds": {"Original": pred, **{
@@ -173,6 +193,8 @@ if pred and base:
             except api.APIError as exc:
                 ui.show_error(exc)
 
+    if state.get("comparison_stale") and not state.sim_results:
+        st.info("Settings changed. Compare again before creating a launch plan.")
     if (res := state.get("sim_results")) and res["games"]["Original"] == base:
         games, preds = res["games"], res["preds"]
         p = {label: preds[label]["success_probability"] * 100 for label in games}
@@ -187,6 +209,7 @@ if pred and base:
             cards.append(ui.kpi("chart" if label == "Original" else "layers", ui.esc(label), f"{p[label]:.1f}%",
                                 f"{detail}<br>{ui.outlook_label(preds[label]['risk_level'])}"))
         ui.kpi_row(cards)
+        ui.comparison_chart(p, pred["recent_base_rate"], pred["decision_threshold"])
 
         fields = sorted({f for label in games for f in changed(games[label], base)}, key=list(SIM_FIELDS).index)
         if fields:

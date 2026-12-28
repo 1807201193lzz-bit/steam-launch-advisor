@@ -256,3 +256,22 @@ def test_agent_chat_endpoint_accepts_a_scenario(make):
     finally:
         app.dependency_overrides.clear()
         app.dependency_overrides[get_store] = MemoryStore
+
+
+def test_stream_steps_and_approval(make):
+    import json
+    from fastapi.testclient import TestClient
+    from app.main import app, get_agent
+    agent, _, store = make({})
+    app.dependency_overrides[get_agent] = lambda: agent
+    try:
+        client = TestClient(app)
+        r = client.post("/agent/chat/stream", json={"message": "Compare", "game": SCENARIO})
+        events = [json.loads(line) for line in r.iter_lines()]
+        assert [e["node"] for e in events[:-1]] == ["understand", "check_info", "predict", "research", "draft_plan"]
+        result = events[-1]["result"]
+        assert result["status"] == "awaiting_confirmation" and not store.list_plans()
+        confirm = client.post("/agent/confirm", json={"thread_id": result["thread_id"], "approve": True})
+        assert confirm.json()["status"] == "saved" and len(store.list_plans()) == 1
+    finally:
+        del app.dependency_overrides[get_agent]

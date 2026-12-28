@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import json
 import math
 import re
 
@@ -16,7 +17,7 @@ from haystack.dataclasses import ChatMessage
 from haystack.document_stores.in_memory import InMemoryDocumentStore
 
 from app.rag.chunking import chunk_corpus
-from app.rag.pipeline import REFUSAL_TOKEN, RAGService, extract_citations
+from app.rag.pipeline import RAGService, Source, verified_answer, UNVERIFIED
 
 DIM = 512
 
@@ -35,13 +36,14 @@ class FakeQueryEmbedder:
 
 
 class FakeGenerator:
-    """Cites source [1] unless told to refuse; records the prompt it received."""
-    def __init__(self, reply="Steam supports pricing in many currencies [1]."):
-        self.reply, self.last_messages = reply, None
+    """Return scripted responses, recording calls to check retry behaviour."""
+    def __init__(self, *replies):
+        self.responses, self.calls = iter(replies), 0
 
     def run(self, messages):
+        self.calls += 1
         self.last_messages = messages
-        return {"replies": [ChatMessage.from_assistant(self.reply)]}
+        return {"replies": [ChatMessage.from_assistant(next(self.responses))]}
 
 
 @pytest.fixture(scope="module")
@@ -69,18 +71,47 @@ def test_category_filter(store):
 
 
 def test_answer_with_citations(store):
-    gen = FakeGenerator()
-    result = make_service(store, gen).ask("How many currencies does Steam pricing support?")
-    assert not result.refused
-    assert [s.number for s in result.cited] == [1]
-    prompt = gen.last_messages[-1].text
-    assert "[1]" in prompt and "Question:" in prompt
+    question = "How many currencies does Steam pricing support?"
+    source = make_service(store, FakeGenerator()).retrieve(question)[0]
+    quote = " ".join(source.content.split()[5:18])
+    claim = {"text": "See the pricing guidance.", "source": 1, "quote": quote}
+    gen = FakeGenerator("Uncited draft", json.dumps({"claims": [claim]}))
+    result = make_service(store, gen).ask(question)
+    assert not result.refused and gen.calls == 2
+    assert result.answer.endswith("[1]") and result.cited[0].url == source.url
+    assert quote in result.cited[0].as_dict()["excerpt"]
 
 
 def test_refusal(store):
-    result = make_service(store, FakeGenerator(REFUSAL_TOKEN)).ask("What is the capital of France?")
-    assert result.refused and not result.cited
+    gen = FakeGenerator('{"claims":[]}')
+    result = make_service(store, gen).ask("What is the capital of France?")
+    assert result.refused and not result.cited and gen.calls == 1
 
 
-def test_extract_citations():
-    assert extract_citations("A [2]. B [1, 3]. C [9]. D [2]", 5) == [2, 1, 3]
+def test_unverified_draft_is_not_shown(store):
+    gen = FakeGenerator("no evidence", "uncited again")
+    result = make_service(store, gen).ask("pricing")
+    assert result.refused and result.answer == UNVERIFIED and not result.cited
+    assert result.retrieved and gen.calls == 2
+
+
+@pytest.mark.parametrize("bad", [{"source": 2}, {"source": True}, {"quote": "a completely invented passage"},
+                                  {"text": "Claim [99]"}, {"quote": ""}])
+def test_invalid_claim_rejects_entire_answer(bad):
+    source = Source(1, "Test", "Rules", "https://example.org", 1, "A real passage about pricing")
+    good = {"text": "Pricing.", "source": 1, "quote": source.content}
+    reply = json.dumps({"claims": [good, {**good, **bad}]})
+    assert verified_answer("pricing", reply, [source]) is None
+
+
+def test_multiple_claims_with_late_evidence():
+    passage = "This evidence appears much later in the document."
+    first = Source(1, "First", "Rules", "https://example.org/1", 1, "prefix " * 100 + passage)
+    second = Source(2, "Second", "Rules", "https://example.org/2", 1, "A different rule applies here.")
+    claims = [{"text": "Second rule.", "source": 2, "quote": second.content},
+              {"text": "First rule.", "source": 1, "quote": passage.replace(" ", "  ")}]
+    answer = verified_answer("rules", json.dumps({"claims": claims}), [first, second])
+    assert answer.answer == "Second rule. [2] First rule. [1]"
+    assert [s.url for s in answer.cited] == [second.url, first.url]
+    assert passage in answer.cited[1].as_dict()["excerpt"]
+    assert answer.retrieved[0].content.startswith("prefix")

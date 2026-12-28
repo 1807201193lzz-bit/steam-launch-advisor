@@ -58,6 +58,8 @@ cd backend
 | `POST /rag/ask` | answer from the Steamworks docs with `[n]` citations (or a refusal) |
 | `POST /rag/search` | retrieval only: most relevant documentation excerpts |
 | `POST /agent/chat` | agent conversation turn (keep `thread_id` to continue); may ask back for missing details |
+| `POST /agent/chat/stream` | completed LangGraph steps as NDJSON followed by the final chat result |
+| `GET /services` | database connectivity and Gemini key configuration, without a billable model call |
 | `POST /agent/confirm` | human-in-the-loop approval: save the plan, create the `.ics` calendar and the PDF report |
 | `GET /requests` | log of every prediction and question (MongoDB `requests`), with the caller: `ui`, `agent` or `api` |
 | `GET /plans`, `GET /plans/{id}` | saved launch plans (MongoDB) |
@@ -80,8 +82,8 @@ it inside `frontend/`. The page background is chosen with `UI_BACKGROUND`: `suns
 
 ## Setup & run (Docker)
 
-The images are public on Docker Hub, so no build is needed:
-`leizhz/steam-advisor-backend:1.0.0` and `leizhz/steam-advisor-frontend:1.0.0`.
+The public images support Linux AMD64 and ARM64. Docker selects the platform automatically.
+`leizhz/steam-advisor-backend:1.1.0` and `leizhz/steam-advisor-frontend:1.1.0`.
 
 1. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` (a free key from https://aistudio.google.com).
    Keys are only read from the environment; they are never stored in the images.
@@ -95,6 +97,19 @@ The images are public on Docker Hub, so no build is needed:
 | `backend` | `leizhz/steam-advisor-backend` | FastAPI: model, RAG, agent; on start it loads the pre-computed documentation embeddings from `backend/seed/` into MongoDB (no embedding API calls) |
 | `frontend` | `leizhz/steam-advisor-frontend` | Streamlit UI, talks to the backend over HTTP |
 
+For a first launch, check `docker compose ps` and wait for three healthy services.
+Docker Desktop must be running with Linux containers. Internet access is needed to download
+images and reach Gemini. Ports 8000 and 8501 must be free.
+
+In 1.1.0, direct Steamworks Q&A (including the agent's rules route) asks Gemini for claims,
+source IDs and supporting quotations. The backend verifies each quotation against the
+corresponding retrieved passage, ignoring whitespace differences, and renders citation numbers.
+Invalid evidence triggers one regeneration with the same passages. If validation still fails,
+the application withholds the answer. A matched quote proves its origin, not that every
+interpretation is correct. Check the linked section before acting. Launch plan generation
+uses a separate source-number check. The original 20-question evaluation in backend/eval
+describes the 1.0.0 system. The 1.1.0 evaluator uses a separate generation cache.
+
 Without a Gemini key the prediction page still works; the agent and the rules Q&A need the key.
 To use MongoDB Atlas instead of the bundled database, set `COMPOSE_MONGODB_URI` in `.env`.
 
@@ -103,3 +118,16 @@ Build the images from source instead of pulling them:
 ```powershell
 docker compose -f docker-compose.yml -f docker-compose.build.yml build
 ```
+
+
+### Local UI preview
+
+The source adds live progress, tabbed plans, comparison charts and Market insights.
+The published 1.1.0 images predate these UI changes. To preview from source without
+overwriting the release image tags, run the local Python services as described above.
+Launch both the updated backend and frontend together.
+
+Market insights reads aggregate counts from `frontend/views/market.csv.gz`.
+Regenerate it with `python backend/scripts/export_market.py` in the notebook environment
+after producing `games_clean.parquet`. Each game contributes once to the all-genre totals
+and once to each distinct listed genre. Outcome rates are calculated from summed counts.

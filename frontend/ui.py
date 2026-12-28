@@ -261,6 +261,19 @@ div[data-testid="stForm"] {border-radius: 20px; background: rgba(255,255,255,.55
 .sla-chip {display: inline-block; font-size: .78rem; color: #34474f; background: rgba(255,255,255,.7);
   border: 1px solid #d5e1e7; padding: 3px 10px; border-radius: 999px; margin: 2px 6px 2px 0;}
 .sla-muted {color: #6b7d88;}
+.sla-hero {padding: 5px 0 2px}
+[data-testid="stVegaLiteChart"] {border-radius:14px;background:rgba(255,255,255,.78)}
+[data-testid="stTabs"] [role="tab"] {font-weight:500}
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] {color:#263f7a;font-weight:650}
+@media(max-width:640px){.block-container{max-width:calc(100% - 12px);padding:1.25rem .85rem}.sla-kpi-v{font-size:1.75rem}.sla-h2{font-size:2.25rem}}
+.sla-h1 {font-size:clamp(2.65rem,5vw,4.05rem);margin:10px auto 12px}
+.sla-orb {height:46px;width:46px;margin-bottom:10px}
+.sla-glass {background:rgba(255,255,255,.78)}
+.sla-sub,.sla-lead,.sla-note,.sla-kpi-d {color:#364959}
+.st-key-launch_prompt [data-testid="stChatInput"] {padding:10px 12px;box-shadow:0 12px 30px #3a356520}
+[data-testid="stSidebarNav"] a[aria-current="page"] {box-shadow:inset 3px 0 #4d63a3}
+@media(max-width:900px){.sla-steps,.sla-pred{grid-template-columns:1fr}.sla-pred-kpis,.sla-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sla-kpi{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.sla-head,.sla-hero,.sla-dot{animation:none}}
 </style>
 """
 
@@ -327,7 +340,12 @@ def kpi_row(cards: list[str]) -> None:
 @st.cache_data(ttl=30, show_spinner=False)
 def backend_status() -> dict[str, Any] | None:
     try:
-        return api.health()
+        status = api.health()
+        try:
+            status.update(api.services())
+        except api.APIError:
+            pass
+        return status
     except api.APIError:
         return None
 
@@ -336,12 +354,12 @@ def sidebar_brand() -> None:
     status = backend_status()
     if status is None:
         dot, text, live = ROSE, "Backend offline", ""
-    elif not status.get("rag_configured"):
-        dot, text, live = AMBER, f"Online · v{status['model_version']} · LLM off", ""
     else:
-        dot, text, live = GREEN, f"Agent online · model v{status['model_version']}", " live"
-    facts = [("db", "<b>90,144</b> Steam releases"), ("chart", "<b>LightGBM</b> + SHAP factors"),
-             ("book", "<b>50</b> Steamworks pages"), ("bot", "<b>LangGraph</b> agent")]
+        dot, text, live = GREEN, "API connected", " live"
+    info = status or {}
+    gemini = ("Key configured" if info.get("rag_configured") else "Key missing") if status else "Unknown"
+    facts = [("db", "Storage · " + esc(info.get("storage", "Unknown"))),
+             ("bot", "Gemini · " + gemini), ("chart", "Model · " + esc(info.get("model_version", "Unknown")))]
     rows = "".join(f'<div class="sla-fact">{icon(g, 15, "#6b7d88")}<span>{t}</span></div>' for g, t in facts)
     raw(f"""<div class="sla-brand"><div class="sla-logo"></div><div>
         <div class="sla-brand-name">Launch Advisor</div><div class="sla-brand-tag">Steam indie launch planning</div>
@@ -357,12 +375,12 @@ def gauge(probability: float, base_rate: float, colour: str) -> str:
     a = math.radians(base_rate * 360 - 90)
     x1, y1, x2, y2 = 80 + 52 * math.cos(a), 80 + 52 * math.sin(a), 80 + 72 * math.cos(a), 80 + 72 * math.sin(a)
     return (f'<svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Success probability '
-            f'{probability:.0%}"><circle cx="80" cy="80" r="{r}" fill="none" stroke="#dfe9ee" stroke-width="12"/>'
+            f'{probability:.1%}"><circle cx="80" cy="80" r="{r}" fill="none" stroke="#dfe9ee" stroke-width="12"/>'
             f'<circle cx="80" cy="80" r="{r}" fill="none" stroke="{colour}" stroke-width="12" stroke-linecap="round" '
             f'stroke-dasharray="{arc:.1f} {c:.1f}" transform="rotate(-90 80 80)"/>'
             f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#14232d" stroke-width="2"/>'
-            f'<text x="80" y="90" text-anchor="middle" font-size="46" fill="#10202a" '
-            f'font-family="Instrument Serif, Georgia, serif">{probability:.0%}</text>'
+            f'<text x="80" y="90" text-anchor="middle" font-size="36" fill="#10202a" '
+            f'font-family="Instrument Serif, Georgia, serif">{probability:.1%}</text>'
             f'<text x="80" y="111" text-anchor="middle" font-size="11" fill="#6b7d88">success chance</text></svg>')
 
 
@@ -370,16 +388,16 @@ def prediction_summary(pred: dict[str, Any]) -> None:
     label, colour, meaning = BANDS[pred["risk_level"]]
     p, base, thr = pred["success_probability"], pred["recent_base_rate"], pred["decision_threshold"]
     diff = (p - base) * 100
-    trend = (f'<span class="sla-up">▲ {diff:+.0f} pts</span>' if diff >= 0
-             else f'<span class="sla-down">▼ {diff:.0f} pts</span>')
+    trend = (f'<span class="sla-up">▲ {diff:+.1f} pts</span>' if diff >= 0
+             else f'<span class="sla-down">▼ {diff:.1f} pts</span>')
     gap = (thr - p) * 100
-    to_thr = ("<span class='sla-up'>reached</span>" if gap <= 0 else f"{gap:.0f} pts to go")
+    to_thr = ("<span class='sla-up'>reached</span>" if gap <= 0 else f"{gap:.1f} pts to go")
     warnings = "".join(f'<div class="sla-note">ⓘ {esc(w)}</div>' for w in pred.get("warnings", []))
     pill = (f'<span class="sla-pill" style="color:{colour};background:{colour}1a;border:1px solid {colour}55">'
             f'<span class="sla-dot" style="background:{colour}"></span>{label}</span>')
     cards = "".join([
-        kpi("chart", "vs. 2023 average", f"{base:.0%} avg", f"{trend} for your game"),
-        kpi("flag", "Success threshold", f"{thr:.0%}", to_thr),
+        kpi("chart", "vs. 2023 average", f"{base:.1%} avg", f"{trend} for your game"),
+        kpi("flag", "Success threshold", f"{thr:.1%}", to_thr),
         kpi("layers", "Market segment", esc(pred["segment"]["name"]), "K-means cluster of similar games", small=True),
         kpi("target", "Outlook", label, esc(meaning), small=True, colour=colour),
     ])
@@ -444,7 +462,7 @@ def trace_view(trace: list[dict[str, Any]]) -> None:
     if not trace:
         return
     total = sum(s.get("ms", 0) for s in trace)
-    with st.expander(f"Agent steps · {len(trace)} tool calls · {total / 1000:.1f} s", icon=":material/account_tree:"):
+    with st.expander(f"Agent steps · {len(trace)} steps · {total / 1000:.1f} s", icon=":material/account_tree:"):
         for s in trace:
             tool = f"`{s['tool']}`" if s.get("tool") else "_reasoning_"
             status = ":red[✕]" if s.get("error") else ":green[✓]"
@@ -497,33 +515,41 @@ def similar_games(games: list[dict[str, Any]]) -> None:
         cards.append(f'<div class="sla-glass sla-game"><div style="min-width:0">'
                      f'<div class="sla-game-name" title="{esc(g["name"])}">{name}</div>'
                      f'<div class="sla-game-meta">{g["release_year"]} · &#36;{g["price"]:.2f} · {langs}</div></div>'
-                     f'<div class="sla-game-rev"><b>{g["positive_ratio"]:.0%}</b>{g["reviews"]:,} reviews</div></div>')
+                     f'<div class="sla-game-rev"><b>{g["positive_ratio"]:.1%}</b>{g["reviews"]:,} reviews</div></div>')
     raw(f'<div class="sla-games">{"".join(cards)}</div>')
 
 
 def plan_view(result: dict[str, Any]) -> None:
     """Prediction, plan, timeline, similar games and sources of an agent result or a saved plan."""
-    if result.get("prediction"):
-        prediction_view(result["prediction"])
+    pred = result.get("prediction")
     for notice in result.get("notices") or []:
         st.warning(md(notice), icon=":material/warning:")
     sources = {s["number"]: s for s in result.get("sources") or []}
     plan = result.get("plan")
-    if plan:
-        plan_actions(plan, sources)
-    left, right = st.columns([1.1, 1], gap="large")
-    if result.get("milestones"):
-        with left:
-            section_label("Launch timeline")
-            timeline(result["milestones"])
-    if result.get("similar_games"):
-        with right:
-            section_label("Comparable successful games")
-            similar_games(result["similar_games"])
-    if sources:
-        with st.expander(f"Steamworks sources ({len(sources)})", icon=":material/menu_book:"):
-            for s in sources.values():
-                st.markdown(f"**[{s['number']}]** [{s['title']} › {s['section']}]({s['url']})")
+    tabs = ["Overview", "Key factors", "Strategy", "Timeline", "Similar games", f"Sources ({len(sources)})"]
+    overview, factors, strategy, dates, games, evidence = st.tabs(tabs)
+    with overview:
+        if plan:
+            st.subheader(md(plan["headline"]))
+            st.write(md(plan["summary"]))
+        if pred:
+            prediction_summary(pred)
+    with factors:
+        if pred:
+            factor_chart(pred)
+    with strategy:
+        if plan:
+            plan_actions(plan, sources)
+    with dates:
+        timeline(result.get("milestones") or [])
+    with games:
+        st.caption("Successful releases only. These examples do not represent the entire market.")
+        similar_games(result.get("similar_games") or [])
+    with evidence:
+        if not sources:
+            st.info("No documents were available. Check Steamworks before acting.")
+        for s in sources.values():
+            st.markdown(f"**[{s['number']}]** [{s['title']} › {s['section']}]({s['url']})")
 
 
 def plan_downloads(plan_id: str, key: str) -> None:
@@ -542,3 +568,21 @@ def plan_downloads(plan_id: str, key: str) -> None:
 def stat_tiles(tiles: list[tuple[str, str, str]]) -> None:
     """(icon, value, label) tiles."""
     kpi_row([kpi(g, esc(l), esc(v)) for g, v, l in tiles])
+
+
+def comparison_chart(probabilities: dict[str, float], base: float, threshold: float) -> None:
+    data = pd.DataFrame({"Proposal": list(probabilities), "Chance": list(probabilities.values())})
+    refs = pd.DataFrame({"Reference": ["2023 average", "Decision threshold"],
+                         "Chance": [base * 100, threshold * 100]})
+    axis = alt.Axis(labelExpr="datum.value + '%'", tickCount=6, gridOpacity=.15)
+    bars = alt.Chart(data).mark_bar(cornerRadiusEnd=6, height=22).encode(
+        x=alt.X("Chance:Q", axis=axis, title=None, scale=alt.Scale(domain=[0, min(100, max(35, max(probabilities.values()) * 1.12))])),
+        y=alt.Y("Proposal:N", title=None, sort=list(probabilities)),
+        color=alt.Color("Proposal:N", scale=alt.Scale(range=["#778193", CYAN, TEAL]), legend=None),
+        tooltip=["Proposal:N", alt.Tooltip("Chance:Q", title="Probability (%)", format=".1f")])
+    rules = alt.Chart(refs).mark_rule(strokeDash=[5, 3], strokeWidth=2).encode(
+        x="Chance:Q", color=alt.Color("Reference:N", title=None, legend=alt.Legend(orient="top"),
+                                     scale=alt.Scale(range=["#263652", "#a44824"])),
+        tooltip=["Reference:N", alt.Tooltip("Chance:Q", title="Probability (%)", format=".2f")])
+    chart = (bars + rules).resolve_scale(color="independent").properties(height=158)
+    st.altair_chart(chart, width="stretch")

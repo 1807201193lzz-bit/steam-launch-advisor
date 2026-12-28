@@ -11,13 +11,14 @@ not block other requests.
 """
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 from contextlib import asynccontextmanager
 from functools import lru_cache
 
 from fastapi import Depends, FastAPI, Header, HTTPException
-from fastapi.responses import Response
+from fastapi.responses import Response, StreamingResponse
 
 from app.config import settings
 from app.db import MemoryStore, MongoStore, Store, now_iso
@@ -92,6 +93,21 @@ app = FastAPI(title="Steam Indie Launch Advisor API", version="1.0.0", lifespan=
 @app.get("/health", tags=["general"])
 def health(predictor: SuccessPredictor = Depends(get_predictor)):
     return {"status": "ok", "model_version": predictor.meta["version"], "rag_configured": settings.has_gemini_key}
+
+
+@app.get("/services", tags=["general"])
+def services(store: Store = Depends(get_store)):
+    """Current database connectivity and Gemini configuration. Does not spend API quota."""
+    storage = "Temporary memory"
+    if isinstance(store, MongoStore):
+        try:
+            from pymongo import timeout
+            with timeout(2):
+                store.client.admin.command("ping")
+            storage = "Connected"
+        except Exception:
+            storage = "Unavailable"
+    return {"storage": storage, "gemini_configured": settings.has_gemini_key}
 
 
 @app.get("/options", tags=["general"])
@@ -183,6 +199,26 @@ def agent_chat(body: AgentChatInput, agent=Depends(get_agent)):
     except Exception as exc:
         log.exception("agent turn failed")
         raise HTTPException(502, f"the agent failed: {type(exc).__name__}") from exc
+
+
+@app.post("/agent/chat/stream", tags=["agent"], response_class=StreamingResponse)
+def stream_chat(body: AgentChatInput, agent=Depends(get_agent)):
+    """Newline-delimited JSON. Completed steps precede one final AgentOut or an error."""
+    thread = body.thread_id or uuid.uuid4().hex
+    game = body.game.model_dump(mode="json") if body.game else None
+
+    def events():
+        try:
+            for event in agent.chat_events(thread, body.message, game):
+                if event["type"] == "result":
+                    event["result"] = AgentOut.model_validate(event["result"]).model_dump(mode="json")
+                yield json.dumps(event) + "\n"
+        except Exception:
+            log.exception("Agent stream failed")
+            yield '{"type":"error"}\n'
+
+    return StreamingResponse(events(), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 @app.post("/agent/confirm", response_model=AgentOut, tags=["agent"])
