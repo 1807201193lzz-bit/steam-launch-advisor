@@ -83,7 +83,7 @@ it inside `frontend/`. The page background is chosen with `UI_BACKGROUND`: `suns
 ## Setup & run (Docker)
 
 The public images support Linux AMD64 and ARM64. Docker selects the platform automatically.
-`leizhz/steam-advisor-backend:1.1.0` and `leizhz/steam-advisor-frontend:1.1.0`.
+`leizhz/steam-advisor-backend:1.2.0` and `leizhz/steam-advisor-frontend:1.2.1`.
 
 1. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` (a free key from https://aistudio.google.com).
    Keys are only read from the environment; they are never stored in the images.
@@ -101,7 +101,7 @@ For a first launch, check `docker compose ps` and wait for three healthy service
 Docker Desktop must be running with Linux containers. Internet access is needed to download
 images and reach Gemini. Ports 8000 and 8501 must be free.
 
-In 1.1.0, direct Steamworks Q&A (including the agent's rules route) asks Gemini for claims,
+Since 1.1.0, direct Steamworks Q&A (including the agent's rules route) asks Gemini for claims,
 source IDs and supporting quotations. The backend verifies each quotation against the
 corresponding retrieved passage, ignoring whitespace differences, and renders citation numbers.
 Invalid evidence triggers one regeneration with the same passages. If validation still fails,
@@ -120,12 +120,15 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml build
 ```
 
 
-### Local UI preview
+### Dashboard in 1.2.1
 
-The source adds live progress, tabbed plans, comparison charts and Market insights.
-The published 1.1.0 images predate these UI changes. To preview from source without
-overwriting the release image tags, run the local Python services as described above.
-Launch both the updated backend and frontend together.
+The release calendar stays in English on all three evaluation forms, including when
+the browser is set to another language. Select a day or enter YYYY/MM/DD or YYYY-MM-DD.
+The video shows both images at 1.2.0. The subsequent 1.2.1 patch changes only
+the frontend date picker. The backend, model and API are unchanged.
+
+Run `docker compose up -d` to start the matching frontend and backend with
+live agent progress, tabbed plans, comparison charts and Market insights.
 
 Market insights reads aggregate counts from `frontend/views/market.csv.gz`.
 Regenerate it with `python backend/scripts/export_market.py` in the notebook environment

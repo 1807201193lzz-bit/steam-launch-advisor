@@ -1,11 +1,38 @@
 """Game evaluation form and strategy simulation: both call the prediction endpoint directly (no LLM)."""
 import json
 from datetime import date, timedelta
+from pathlib import Path
 
 import streamlit as st
 
 import api
 import ui
+
+_calendar = st.components.v2.component(
+    "release_calendar", js=Path(__file__).with_name("calendar.js").read_text(encoding="utf-8")
+)
+
+
+def release_date(label: str, key: str) -> date:
+    """Keep one Python date per scenario, including on copy and reset."""
+    state = st.session_state
+    tomorrow = date.today() + timedelta(days=1)
+    limit = date(tomorrow.year + 10, 12, 31)
+    current = state.get(key, date.today() + timedelta(days=180))
+    if not tomorrow <= current <= limit:
+        current = tomorrow
+    result = _calendar(key=f"picker_{key}", on_pick_change=lambda: None,
+                       data=dict(label=label, value=current.isoformat(),
+                                 min=tomorrow.isoformat(), max=limit.isoformat()))
+    if result.pick:
+        try:
+            chosen = date.fromisoformat(result.pick)
+        except (TypeError, ValueError):
+            chosen = None
+        if chosen and tomorrow <= chosen <= limit:
+            current = chosen
+    state[key] = current
+    return current
 
 ui.page_header("Prediction model", "Evaluate a game", glyph="chart", subtitle=
                "Enter what you know before launch. The trained model estimates the chance that the game reaches at "
@@ -33,7 +60,8 @@ with st.container(key="base_game_editor"):
             categories = st.multiselect("Steam features", opts["categories"], default=["Single-player"])
             c1, c2 = st.columns(2)
             price = c1.number_input("Price (USD, 0 = free)", 0.0, 500.0, 14.99, step=1.0)
-            release = c2.date_input("Planned release date", date.today() + timedelta(days=180), min_value=date.today() + timedelta(days=1))
+            with c2:
+                release = release_date("Planned release date", "base_release_date")
             c1, c2 = st.columns(2)
             required_age = c1.number_input("Required age", 0, 21, 0)
             with c2:
@@ -131,7 +159,8 @@ def scenario_editor(name: str) -> None:
         ui.section_label(f"Scenario {name}")
         c1, c2 = st.columns(2)
         c1.number_input("Price (USD, 0 = free)", 0.0, 500.0, step=1.0, key=f"{name}_price")
-        c2.date_input("Release date", key=f"{name}_release_date", min_value=date.today() + timedelta(days=1))
+        with c2:
+            release_date("Release date", f"{name}_release_date")
         st.multiselect("Interface / subtitle languages", opts["languages"], key=f"{name}_languages",
                        accept_new_options=True)
         c1, c2, c3 = st.columns(3)
