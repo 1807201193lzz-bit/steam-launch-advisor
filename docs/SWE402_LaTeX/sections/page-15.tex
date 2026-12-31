@@ -1,0 +1,28 @@
+\begin{reportpage}{15}
+\pdfbookmark[0]{4.2 Calibration and decision thresholds}{sec15}
+\heading{4.2}{Calibration and decision thresholds}
+
+A ranking score can order games correctly while overstating their chances. This matters because a developer sees a percentage, and class weighting changes the influence of positive examples during fitting. The application therefore calibrates the chosen pipeline before presenting probabilities.\par
+
+\subhead{Fitting the probability mapping}
+
+I froze the fitted pipeline and used isotonic regression on 2023 predictions and labels. This learns a non-decreasing map from scores to observed frequencies. Several scores can map to the same probability. The resulting ties help explain why the tuned validation average precision of 0.546 and the calibrated value of 0.5374 differ [4, 5].\par
+
+\pic{17}{67}
+
+\captext{\textbf{Figure 16.} Validation evidence used to set the decision rule [4, §3.6].}
+
+Maximising validation F1 produced a cutoff of 0.2832. At that operating point validation precision was 0.525 and recall was 0.567. The interface compares a proposal against two reference points so the user can see whether it clears the recent average and whether it clears the classification cutoff.\par
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.23\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.24\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.53\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Probability & \color{black}\bfseries Displayed interpretation & \color{black}\bfseries Planning response \\
+\rowcolor{mist}Below 12.10\% & Below average & Address weak factors and check whether the proposed timetable is feasible. \\
+12.10\% to \textless{}28.32\% & Above average & Prioritise weaknesses and build wishlists through demos and event preparation. \\
+\rowcolor{mist}28.32\% and above & Above threshold & Protect strengths and investigate release visibility and launch discounts. \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 10.} Runtime bands use the saved numerical cutoffs. The API retains low, moderate and high as internal codes for increasing success probability.}
+
+A game scoring 30\% clears the classification threshold while still being more likely to miss the review target. The score, benchmark and planned response must be read together.\par
+\end{reportpage}

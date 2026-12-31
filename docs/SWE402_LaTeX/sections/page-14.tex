@@ -1,0 +1,32 @@
+\begin{reportpage}{14}
+\pdfbookmark[0]{4.1 Class imbalance and hyperparameter search}{sec14}
+\heading{4.1}{Class imbalance and hyperparameter search}
+
+\subhead{Choosing which errors matter}
+
+Training contained roughly four negatives for each positive. A missed positive can cause a promising idea to receive too little attention. A false positive can encourage unnecessary spending. I compared three LightGBM training strategies at the same 0.5 decision cutoff before selecting a deployment threshold.\par
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.32\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.16\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.16\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Strategy & \color{black}\bfseries PR-AUC & \color{black}\bfseries Precision & \color{black}\bfseries Recall & \color{black}\bfseries F1 \\
+\rowcolor{mist}Unweighted & 0.600 & 0.683 & 0.385 & 0.493 \\
+Class weights & 0.598 & 0.483 & 0.683 & 0.566 \\
+\rowcolor{mist}SMOTE & 0.602 & 0.681 & 0.396 & 0.501 \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 9.} Stratified cross-validation on the training years [4, §3.4].}
+
+SMOTE ranked slightly higher, but interpolation can create fractional combinations of binary game flags. Class weights gave the strongest recall and F1 at the initial cutoff. The ranking scores differ by just 0.004 across strategies. Changing the threshold can change which strategy looks preferable.\par
+
+\subhead{Three searches on the earlier data}
+
+A grid search varied logistic regularisation. A random search sampled ten forest configurations across tree depth, leaf size and feature sampling. Optuna used 30 trials for LightGBM, varying the learning rate, number of trees, leaves, minimum child size, row and column fractions and L2 penalty. Each search used three-fold validation within the training period.\par
+
+\pic{16}{52}
+
+\captext{\textbf{Figure 15.} LightGBM optimisation across the 30 Optuna trials [4, §3.5].}
+
+Logistic regression moved from 0.476 to 0.477 on 2023 average precision. The forest declined from 0.541 to 0.539 despite an improvement within the training folds. This difference illustrates why a future-year check matters.\par
+
+The selected LightGBM used 550 trees, 116 leaves and a learning rate of 0.01638. Validation average precision rose from 0.542 to 0.546 before calibration. Further tuning would need to justify its cost against this modest gain.\par
+\end{reportpage}

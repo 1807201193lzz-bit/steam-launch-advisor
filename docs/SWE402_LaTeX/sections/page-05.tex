@@ -1,0 +1,20 @@
+\begin{reportpage}{5}
+\pdfbookmark[0]{2.1 Data quality and extreme values}{sec5}
+\heading{2.1}{Data quality and extreme values}
+
+The raw table had no duplicate AppIDs or completely identical rows. Matching titles alone, however, produced 1,607 repeated names. Matching title, developer and release date reduced that number to 111. This more restrictive key limits accidental deletion of unrelated titles. It may still merge distinct editions published together.\par
+
+\pic{03}{78}
+
+\captext{\textbf{Figure 2.} Missingness by raw field [4, §1.4]. Sparse critic and review fields would be unsuitable for a pre-release estimate even if they were complete.}
+
+The Movies field appears in roughly 7\% of records. Treating an empty field as proof that a team had no trailer would conflate coverage with marketing effort. The predictor omits the field. For language data, the parser handles malformed lists, strips markup and counts distinct names.\par
+
+\pic{04}{47}
+
+\captext{\textbf{Figure 3.} Distribution checks before feature transformation [4, §1.5].}
+
+An interquartile-range rule would remove ordinary premium games. The \$100 ceiling concentrates on extreme prices but excludes some genuine titles as well.\par
+
+Achievement counts ranged from zero to 9,821, with a median of four. The pipeline retains high counts, applies log(1 + x) and scales by robust statistics. This preserves the distinction between zero and a small positive value without letting an extreme observation dominate the scale.\par
+\end{reportpage}

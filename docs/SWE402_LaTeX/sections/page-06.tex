@@ -1,0 +1,29 @@
+\begin{reportpage}{6}
+\pdfbookmark[0]{2.2 Preventing information leakage}{sec6}
+\heading{2.2}{Preventing information leakage}
+
+A pre-release advisor must operate with information a developer could supply before seeing player responses. A column can violate this rule indirectly. The fact that a value is missing may reveal an outcome even when the value itself seems harmless.\par
+
+\pic{05}{73}
+
+\captext{\textbf{Figure 4.} Missing player tags by review band [4, §1.6]. The sharp change in coverage makes an empty tag list informative about popularity.}
+
+\subhead{A second check using older releases}
+
+The notebook examines 2015–2019 games separately. A feature label introduced late in that period or after it may have been added to an older title when its developer revisited the listing. The overall success rate in these years was 23.9\%.\par
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.35\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.19\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.30\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.16\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Store label & \color{black}\bfseries Prevalence & \color{black}\bfseries Target if present & \color{black}\bfseries Lift \\
+\rowcolor{mist}Steam Cloud & 27.2\% & 42.9\% & 1.80 \\
+Steam Achievements & 52.3\% & 33.5\% & 1.40 \\
+\rowcolor{mist}Remote Play on Tablet & 1.6\% & 85.9\% & 3.60 \\
+Adjustable Text Size & 0.2\% & 82.7\% & 3.46 \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 4.} Selected labels from notebook §2.5. Lift compares the target rate with the same period’s overall rate. Rates are rounded independently.}
+
+The rare labels show unusually large lifts. This pattern is compatible with retrospective updates, although it does not prove when each change occurred. I excluded suspect later labels, Steam Trading Cards and Family Sharing. Player tags remain available for exploratory rules only.\par
+
+Owners, playtime, concurrent users and review statistics are also unavailable as predictors. Price, screenshots and supported languages remain useful but can change after release. Page 26 considers the residual bias this creates.\par
+\end{reportpage}

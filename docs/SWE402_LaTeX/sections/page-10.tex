@@ -1,0 +1,25 @@
+\begin{reportpage}{10}
+\pdfbookmark[0]{3.2 Feature engineering and correlation}{sec10}
+\heading{3.2}{Feature engineering and correlation}
+
+The base model receives 74 columns before one-hot expansion. For training and prediction, the same conventions define the release month, weekday, weekday flags, platform count and genre and language indicators. The developer’s prior count uses earlier release dates, avoiding credit for future titles.\par
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.19\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.70\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Group & \color{black}\bfseries Count & \color{black}\bfseries Representation in the pipeline \\
+\rowcolor{mist}Skewed counts & 6 & Achievements, screenshots, previous developer and publisher releases, interface and audio languages. Apply log(1 + x) and robust scaling. \\
+Numeric & 8 & Log price, log description length, numbers of genres, categories and platforms, age, month and weekday. Standardise using training statistics. \\
+\rowcolor{mist}Segment & 1 & One-hot encode the assigned K-means segment. \\
+Binary flags & 59 & Pass through 0/1 indicators including free status, supported platforms, genres, features and selected languages. \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 6.} Input groups from the fitted pipeline and model metadata [4, 5].}
+
+\pic{11}{88}
+
+\captext{\textbf{Figure 10.} Correlations between selected numeric variables [4, §2.11].}
+
+Steam Cloud had one of the largest individual correlations with the outcome (r = 0.28). No single feature reached an absolute correlation of 0.30. The uneven language pattern and modest single-feature correlations motivated a comparison between a linear baseline and models that can represent interactions.\par
+
+Several features describe related decisions. A localisation budget can increase the total language count and activate flags for individual markets simultaneously. This matters when interpreting SHAP. The model can distribute one underlying signal across several columns.\par
+\end{reportpage}

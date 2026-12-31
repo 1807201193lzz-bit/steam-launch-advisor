@@ -1,0 +1,37 @@
+\begin{reportpage}{23}
+\pdfbookmark[0]{5.4 Database, deployment and verification}{sec23}
+\heading{5.4}{Database, deployment and verification}
+
+Compose runs Streamlit, FastAPI and MongoDB in separate containers [8]. Health checks order startup. Precomputed vectors seed an empty collection, avoiding hundreds of embedding calls. Semantic search still needs a hosted key. Local predictions do not consume Gemini quota.\par
+
+\subhead{Storage responsibilities}
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.25\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.32\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.43\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries MongoDB collection & \color{black}\bfseries Stored information & \color{black}\bfseries When it changes \\
+\rowcolor{mist}docs\_w350\_o50 & Passage, metadata and 768-dimensional vector & Seeded for a new installation or refreshed with the corpus. \\
+requests & Input, caller, response and timestamp & After prediction or a direct knowledge question. \\
+\rowcolor{mist}agent\_runs & Conversation turn and trace & After an agent turn, including turns without a saved plan. \\
+launch\_plans & Proposal, milestones and downloadable files & After explicit approval. \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 15.} Separating request history from approved plans distinguishes viewing a result from authorising an action [6].}
+
+\subhead{What ran on the submission machine}
+
+The submitted Compose file pins the images below. Both application tags were publicly visible on Docker Hub for Linux AMD64 and ARM64. All three local containers reported healthy. The browser tests ran on the local deployment. Registry checks alone cannot establish that a new host will start successfully.\par
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.25\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.55\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.20\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Service & \color{black}\bfseries Image & \color{black}\bfseries Local check \\
+\rowcolor{mist}Streamlit & leizhz/steam-advisor-frontend:1.2.1 & Healthy \\
+FastAPI & leizhz/steam-advisor-backend:1.2.0 & Healthy \\
+\rowcolor{mist}MongoDB & mongodb/mongodb-atlas-local:8 & Healthy \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Listing 1.} Local service health and configured image tags [8]. The recording used frontend 1.2.0. Patch 1.2.1 standardises the calendar language without changing the API.}
+
+A live question initially returned no passages even though all 572 vectors were present. The vector index was missing. After the project’s index helper rebuilt it, the index reported READY. The Coming Soon query retrieved five passages and returned the correct two-week rule with one citation. A database ping alone would have missed this failure.\par
+
+To reproduce, copy \texttt{.env.example} to \texttt{.env}, supply a Gemini API key and run \texttt{docker compose up -d}. Open localhost:8501 and inspect the FastAPI specification at localhost:8000/docs. Test a known question before demonstrating the planner. Keep the private .env file outside the submission.\par
+\end{reportpage}

@@ -1,0 +1,35 @@
+\begin{reportpage}{7}
+\pdfbookmark[0]{2.3 Steamworks document collection}{sec7}
+\heading{2.3}{Steamworks document collection}
+
+The corpus contains 50 official Steamworks articles [2], collected on 11 December 2026. The 85,953 words cover pricing, release preparation, policies, store assets, events, marketing, localisation and Steam features. The collector removes navigation and media and retains article headings, URLs, categories and retrieval dates. These records let a user inspect the original guidance behind an action. Historical review counts alone cannot establish a platform requirement.\par
+
+\subhead{Coverage follows the developer’s decisions}
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.21\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.12\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.67\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Category & \color{black}\bfseries Pages & \color{black}\bfseries Example planning question \\
+\rowcolor{mist}Features & 9 & What does supporting cloud saves involve? \\
+Marketing & 9 & When are players on a wishlist notified? \\
+\rowcolor{mist}Release & 8 & How early should the store page be submitted? \\
+Store page & 8 & Which claims may appear on capsule artwork? \\
+\rowcolor{mist}Pricing & 6 & How do price changes affect discount timing? \\
+Events & 4 & What does a playable demo need for Next Fest? \\
+\rowcolor{mist}Localisation & 3 & How should interface and audio support be declared? \\
+Policies & 3 & What needs to be disclosed in the content survey? \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 5.} Counts from docs\_corpus/SOURCES.md. Each article has one primary category even when its subject overlaps several topics.}
+
+\subhead{Why combine two sources?}
+
+A developer deciding whether to translate a store page faces two distinct questions. Historical language patterns describe how other titles performed. Steamworks documents explain how to represent language support accurately. The statistical relationship gives the search a direction, while the relevant article supplies a verifiable instruction.\par
+
+The form distinguishes support for interface text or subtitles from full audio. A studio can price translated menus separately from recorded dialogue. The source articles explain how Steam displays those options.\par
+
+\subhead{Collection limits}
+
+The whitelist keeps the corpus focused and traceable. It also defines the boundary of a supported answer. The collection cannot establish which indie title earned the most revenue in a given year. When a relevant source is absent, the question-answering route can decline the request. The retrieval experiment tests that behaviour explicitly.\par
+\subhead{How I would refresh the collection}
+Each passage retains a page URL and retrieval date. Before an event, I would compare the current eligibility page with its stored text, re-embed changed sections and rerun the affected evaluation questions. Keeping the earlier snapshot would let another reviewer reproduce the original experiment.\par
+\end{reportpage}

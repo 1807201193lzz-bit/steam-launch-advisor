@@ -1,0 +1,28 @@
+\begin{reportpage}{26}
+\pdfbookmark[0]{7 Critical evaluation of prediction and evidence}{sec26}
+\heading{7}{Critical evaluation of prediction and evidence}
+
+\subhead{7.1 What the model can establish}
+
+The classifier separates high- and low-scoring groups on a later release year, and calibration substantially reduces probability error. Even in the highest decile, 47.4\% of games missed the target. Acting on a single score could therefore lead a studio to overspend. Comparing feasible choices and identifying assumptions is a more defensible use of the result.\par
+
+The model estimates whether a historical review threshold is met. It lacks unit sales, development costs, refunds and marketing spend. A niche title with fewer than 100 reviews can still recover a small budget. A widely reviewed title may fail to cover a large one. The target is appropriate for comparing public reception, but the result cannot decide a financing question.\par
+
+\subhead{How time affects the estimate}
+
+The observed rate drops from 20.1\% in training to 11.0\% in the test year. This change can arise from catalogue growth, shifts in release composition and unequal time to collect reviews. The data cannot isolate the contribution of each mechanism. Removing 2025 titles reduces the most immediate exposure problem. It does not equalise the observation periods for 2014 and 2024.\par
+
+The 2024 cohort was excluded from estimator fitting, calibration and threshold choice. It was visible in exploratory plots and helped inform the project design. A prospective evaluation should freeze all feature and label decisions before observing a new cohort.\par
+
+\subhead{Interpreting the retrieval results}
+
+The default question-answering configuration matched the required facts on 17 of 17 answerable questions and refused all three unsupported questions [7]. Mean automated faithfulness was 1.000 among scored answers. Page-level citation precision was 0.890. This metric checks whether a citation points to a designated reference page. A related page can be useful yet count as a mismatch, and a correct page can still contain a passage that fails to support a claim.\par
+
+For Q14, the labelled phrase appeared outside the first five passages. The stored answer nevertheless cited a Wishlists section on product launches and another on demos. The evaluator accepted the word “email”. A developer needs to know which event triggers which notification. A manual audit should score each condition and its supporting passage, including exceptions.\par
+
+The same 20 questions were used to compare configurations and report the preferred setting. One additional missed answer would move the answerable score by about 5.9 percentage points. Three correct refusals give little information about harder, partially answerable questions.\par
+
+\subhead{The cost of an unsupported instruction}
+
+A poor estimate can prompt further research. An incorrect deadline can cause a missed launch. The application should therefore require stronger evidence for dates, fees and eligibility rules than for optional marketing ideas. The dated article and its supporting paragraph should remain visible wherever an action depends on such a rule.\par
+\end{reportpage}

@@ -1,0 +1,35 @@
+\begin{reportpage}{3}
+\pdfbookmark[0]{1 Problem, objectives and definition of success}{sec3}
+\heading{1}{Problem, objectives and definition of success}
+
+Consider a team with one month of development time left. Should it spend that time on localisation, a demo or a pricing review? A successful competitor offers a tempting example, but its budget, audience and publisher may differ. A platform manual can establish which steps are required, yet it cannot rank the team’s own proposals.\par
+
+The advisor defines a measurable outcome. A game meets the target if the dataset records at least 100 reviews and at least 70\% of them are positive. The first condition requires reach and the second captures reception. A title with ten enthusiastic reviewers fails the reach test. A widely reviewed title with mostly negative reviews fails the reception test.\par
+
+\subhead{How demanding should the review target be?}
+
+I first fixed the positive share at 70\% and varied the number of reviews required. At a fixed rating threshold, the minimum count determines which small but well-liked games will be excluded. The sensitivity check used a preliminary pool through November 2025, before final deduplication and the tighter release-year restriction [4, §1.7].\par
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.31\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.35\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.34\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Minimum reviews & \color{black}\bfseries Games meeting target & \color{black}\bfseries Share of initial pool \\
+\rowcolor{mist}50 & 21,589 & 19.6\% \\
+100 & 16,401 & 14.9\% \\
+\rowcolor{mist}200 & 12,191 & 11.1\% \\
+500 & 7,856 & 7.1\% \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 1.} Sensitivity to the review-count requirement. These percentages apply to the exploratory pool only. The final modelling cohort appears on page 4.}
+
+Raising the minimum from 100 to 500 removes 8,545 positives in the preliminary comparison. The 100-review setting retains a larger range of studios while requiring more evidence than a handful of ratings. The 70\% cutoff requires a clear majority of favourable responses. Both choices reflect the intended decision and could be changed for a different market.\par
+
+The number of eligible releases rose from 1,512 in 2014 to 17,944 in 2024. The number meeting the target grew from 756 to 1,968. This difference makes a single historical average a weak benchmark for a new release. It also motivates testing on a later year.\par
+
+\subhead{Three decisions the application supports}
+
+I set three objectives. Estimate how a proposal compares with recent releases. Show what changes when a developer varies one input at a time. Use the largest negative contributions to find relevant platform guidance and prepare a dated plan for approval.\par
+
+\subhead{What the team should take away}
+
+For the studio in this report the immediate decision is whether to request a translation quote. Even a higher estimate may be unattractive if translation consumes the entire testing budget. The developer chooses the proposal to send to the planner and can reject the draft before saving it.\par
+\end{reportpage}

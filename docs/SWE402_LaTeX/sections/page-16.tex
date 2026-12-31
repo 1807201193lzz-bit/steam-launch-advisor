@@ -1,0 +1,36 @@
+\begin{reportpage}{16}
+\pdfbookmark[0]{4.3 Evaluation on the 2024 cohort}{sec16}
+\heading{4.3}{Evaluation on the 2024 cohort}
+
+Average precision reached 0.4817 against a no-skill baseline of 0.1097, a 4.4-fold improvement. ROC-AUC was 0.8374. The highest-scored tenth of games achieved a 52.6\% target rate compared with 1.3\% in the lowest tenth. Calibration reduced the Brier score, the mean squared probability error, from 0.1708 to 0.0735 [5].\par
+
+\pic{18}{45}
+
+\captext{\textbf{Figure 17.} Test confusion matrix, reliability and ranking by probability group [4, §3.7].}
+
+\subhead{Reconstructing the classification decision}
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.36\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.21\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.24\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.19\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Decision & \color{black}\bfseries Met target & \color{black}\bfseries Missed target & \color{black}\bfseries Total \\
+\rowcolor{mist}At or above threshold & 1,108 & 1,362 & 2,470 \\
+Below threshold & 860 & 14,614 & 15,474 \\
+\rowcolor{mist}All 2024 releases & 1,968 & 15,976 & 17,944 \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 11.} Counts at the validation-selected threshold. Rows show model decisions and columns show recorded outcomes.}
+
+At the selected cutoff, 1,108 of 2,470 flagged games met the target. Precision was 44.9\%, recall 56.3\% and F1 0.499. The 1,362 false positives and 860 missed successes make an automatic go/no-go decision difficult to justify. The interface therefore shows probabilities and a comparison with the 2023 average.\par
+
+\[
+ \mathrm{Precision}=\frac{1{,}108}{2{,}470}=0.449,\qquad
+ \mathrm{Recall}=\frac{1{,}108}{1{,}968}=0.563.
+\]
+\subhead{What calibration improved}
+
+The Brier score averages the squared distance between a predicted probability and the observed zero or one. Assigning every game the 2023 rate of 0.121 would give about 0.0978 on the 2024 labels. The calibrated model’s 0.0735 improves on that simple benchmark as well as the uncalibrated classifier. An overall improvement can still hide poor estimates in smaller genres.\par
+
+\subhead{How a studio should use the result}
+
+Ranking is useful when a team can investigate only a small number of proposals. Even among the top tenth, 47.4\% fell short. A costly publishing decision still needs budget estimates, evidence from players and a feasible launch schedule.\par
+\end{reportpage}

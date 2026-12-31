@@ -1,0 +1,22 @@
+\begin{reportpage}{12}
+\pdfbookmark[0]{3.4 Market segments and comparable titles}{sec12}
+\heading{3.4}{Market segments and comparable titles}
+
+The clustering input uses genre flags excluding the broad Indie label, together with seven feature flags such as multiplayer, controller support and VR. Normalising each vector to unit length limits the advantage of games that list many features. K-means fits the earlier training games and assigns later releases to the nearest learned centre.\par
+
+\pic{13}{44}
+
+\captext{\textbf{Figure 12.} Inertia and silhouette across candidate cluster counts [4, §2.13].}
+
+Inertia fell gradually. The silhouette score reached about 0.20 around seven to eight clusters. Eight preserved recognisable groups without splitting them into many smaller groups. The overlap in the projection below is consistent with games combining several genres.\par
+
+\pic{14}{53}
+
+\captext{\textbf{Figure 13.} Two-dimensional projection and training-segment outcomes [4, §2.13]. The model uses the original normalised vectors for clustering.}
+
+\subhead{How the segment enters the application}
+
+Casual / Adventure contained 12,636 training games and reached 14.6\%. Adventure / Full controller support contained 4,615 and reached 27.6\%. The automatic names describe prominent attributes. They do not imply that every member shares both attributes.\par
+
+The segment enters the classifier and narrows the pool of similar titles. Within a segment, the application ranks reference games using genre flags, store features, log price and log language count. Its reference file contains successful examples from 2018 onward. These examples help a studio inspect store pages. Estimating the odds of success requires the broader cohort.\par
+\end{reportpage}

@@ -1,0 +1,30 @@
+\begin{reportpage}{27}
+\pdfbookmark[0]{7.2 System reliability and operational risks}{sec27}
+\heading{7.2}{System reliability and operational risks}
+
+All 54 backend tests passed for the submitted code [6]. They cover missing inputs, a zero price, rejection, failed retrieval, scenario transfer and citation validation. Test doubles make failure cases repeatable. A recorded live run shows one successful path through external services.\par
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.19\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.39\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.42\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Risk & \color{black}\bfseries Consequence & \color{black}\bfseries Mitigation and next test \\
+\rowcolor{mist}Unequal exposure & An older title has had longer to cross 100 reviews. Current prices and features may have changed since release. & Collect timestamped store snapshots and evaluate a fixed 12-month outcome on rolling release cohorts. \\
+Missing costs & Translation and marketing budgets are absent. A positive model association could prompt an uneconomic investment. & Collect cost ranges and show the extra copies needed to recover a proposed expense. \\
+\rowcolor{mist}Selected peers & The neighbour pool contains successful games only. It can give an overly optimistic picture of a segment. & Add comparable games that missed the target and show the size and base rate of each group. \\
+Outdated evidence & A correct quotation from the December snapshot may describe a superseded policy. & Version the corpus, flag changed pages and rerun affected questions before replacing the index. \\
+\rowcolor{mist}Availability and privacy & A quota error can interrupt planning. Shared history exposes other users’ records if the demo is opened to a wider audience. & Keep local scoring available, show failure notices and restrict records to authenticated owners before wider use. \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 16.} Sources of error, consequences and proposed checks. The final column describes additional work.}
+
+\subhead{A saved plan and an active conversation have different lifetimes}
+
+Approved plans reside in MongoDB. Pending approvals depend on an in-memory conversation checkpoint. A restart test should verify that recovery cannot create duplicate plans.\par
+
+The backend can fall back to memory when a persistent store is unavailable. This allows a session to continue but creates a risk of losing the user’s plan after shutdown. A visible storage indicator and a durable-write acknowledgement would help a user decide when to download a local copy.\par
+
+\subhead{What the final interface checks changed}
+
+The dashboard separates 90,144 games analysed from 58,999 training games. In frontend 1.2.1, English and Chinese browser sessions both displayed English calendars for the base game and scenarios A and B. Tests covered copying, resetting and leap-day input. The category mismatch on page 25 suggests a further change. Ask the developer to confirm inferred and missing features before scoring a free-text request.\par
+\subhead{A deployment check that failed}
+A future readiness check should query the vector index with a known passage and verify its source. If the index is unavailable, the interface should distinguish that outage from a genuine absence of evidence. This would have detected the retrieval failure on page 23 before the first user question.\par
+\end{reportpage}

@@ -1,0 +1,21 @@
+\begin{reportpage}{1}
+\pdfbookmark[0]{Steam Indie Launch Advisor}{sec1}
+\thispagestyle{plain}\vspace*{21mm}
+
+{\bfseries\fontsize{32}{37}\selectfont Steam Indie Launch Advisor\par}
+
+{\fontsize{14}{18}\selectfont\color{sea}How can a small studio decide what to translate before its first Steam release?\par}\vskip10mm
+
+\pic{01}{51}
+
+\captext{Share of releases reaching 100 reviews and 70\% positive feedback, 2014–2024. The two highlighted years form the validation and test cohorts [4].}
+
+\vskip10mm\subhead{Abstract}
+
+A studio can change the launch price, language support and timing of its first game before it has any reviews. I built an advisor that estimates the chance of reaching 100 reviews with at least 70\% positive feedback. On 17,944 games released in 2024, calibrated LightGBM achieved average precision of 0.482 against a baseline of 0.110. In a worked example, the estimated probability for an English-only RPG fell from 19.30\% to 12.83\% after a proposed price cut. With five languages, it stayed at 54.82\%. The advisor uses model contributions to find relevant Steamworks guidance. The developer can then check the evidence, revise the proposal and approve a dated plan. The estimates describe review outcomes. Whether a translation pays for itself still depends on cost and sales.\par
+
+\vskip10mm
+{\small\color{sea}\bfseries 90,144 games analysed\hfill 50 Steamworks articles\hfill 17,944 test releases\par}
+\vskip8mm
+\captext{Source revision c7ba99f / Frontend 1.2.1 / Backend 1.2.0}
+\end{reportpage}

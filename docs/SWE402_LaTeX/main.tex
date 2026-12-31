@@ -1,0 +1,73 @@
+% Compile with XeLaTeX twice or run tectonic main.tex
+\documentclass[a4paper,12pt]{article}
+\usepackage[margin=21mm,top=22mm,bottom=22mm,headheight=16pt,headsep=12pt,footskip=28pt]{geometry}
+\usepackage{fontspec,graphicx,array,xcolor,colortbl,fancyhdr,hyperref}
+\IfFileExists{times.ttf}{
+  \setmainfont{times.ttf}[BoldFont=timesbd.ttf,ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf]
+}{
+  \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+}
+\definecolor{shade}{HTML}{DEDEDE}
+\definecolor{ink}{HTML}{000000}
+\definecolor{sea}{HTML}{000000}
+\definecolor{mist}{HTML}{F4F4F4}
+\definecolor{slate}{HTML}{393939}
+\definecolor{line}{HTML}{B5B5B5}
+\hypersetup{pdftitle={Steam Indie Launch Advisor},pdfsubject={SWE402 Data Mining},colorlinks=true,linkcolor=ink,urlcolor=sea,bookmarksnumbered=true}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[R]{\bfseries\color{sea}\thepage\enspace\textcolor{line}{/}\enspace 29}
+\renewcommand{\headrule}{\color{line}\hrule height .5pt}
+\renewcommand{\footrule}{\color{line}\hrule height .5pt\vskip 5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcommand{\heading}[2]{\par{\bfseries\fontsize{18}{21}\selectfont\textcolor{sea}{#1}\hspace{10pt}\textcolor{ink}{#2}\par}\vskip 7pt}
+\newcommand{\subhead}[1]{\par\vskip4pt{\bfseries\fontsize{13}{15.6}\selectfont\color{sea}#1\par}\vskip-2pt}
+\newcommand{\captext}[1]{\par{\color{slate}\fontsize{10}{12}\selectfont #1\par}\vskip2pt}
+\newcommand{\pic}[2]{\par\vskip 1pt\noindent\makebox[\linewidth]{\includegraphics[width=\linewidth,height=#2mm,keepaspectratio]{figures/f#1.png}}\par}
+\newcommand{\entry}[3]{\hyperlink{pg#3}{\makebox[36pt][l]{\textcolor{sea}{\bfseries #1}}#2\hfill\bfseries #3}\par}
+\newsavebox{\sheet}
+\newenvironment{reportpage}[1]{\clearpage\hypertarget{pg#1}{}\setbox\sheet=\vbox\bgroup\hsize=\linewidth\color{ink}\emergencystretch=2em
+\setlength{\parskip}{4pt}\fontsize{12}{18}\selectfont % 12 pt body, 18 pt baseline (1.5 spacing)
+}{\par\egroup
+\typeout{PAGEHEIGHT \thepage\space \the\ht\sheet\space of \the\textheight}
+\box\sheet\par}
+
+% Each step has an editable label, an operational description and a sequence number.
+\newcommand{\flowstep}[3]{%
+\noindent\colorbox{mist}{\parbox[c][30pt][c]{.07\linewidth}{\centering\bfseries\color{sea}#1}%
+\parbox[c]{.22\linewidth}{\raggedright\bfseries\color{ink}#2}%
+\parbox[c]{.67\linewidth}{\raggedright #3}}\par}
+\DeclareMathSizes{9.5}{10}{7}{5}
+\DeclareMathSizes{12}{12}{8}{6}
+\begin{document}
+\input{sections/page-01}
+\input{sections/page-02}
+\input{sections/page-03}
+\input{sections/page-04}
+\input{sections/page-05}
+\input{sections/page-06}
+\input{sections/page-07}
+\input{sections/page-08}
+\input{sections/page-09}
+\input{sections/page-10}
+\input{sections/page-11}
+\input{sections/page-12}
+\input{sections/page-13}
+\input{sections/page-14}
+\input{sections/page-15}
+\input{sections/page-16}
+\input{sections/page-17}
+\input{sections/page-18}
+\input{sections/page-19}
+\input{sections/page-20}
+\input{sections/page-21}
+\input{sections/page-22}
+\input{sections/page-23}
+\input{sections/page-24}
+\input{sections/page-25}
+\input{sections/page-26}
+\input{sections/page-27}
+\input{sections/page-28}
+\input{sections/page-29}
+\end{document}

@@ -1,0 +1,29 @@
+\begin{reportpage}{11}
+\pdfbookmark[0]{3.3 Association rules for tagged games}{sec11}
+\heading{3.3}{Association rules for tagged games}
+
+Apriori used the 80 most frequent non-evaluative tags among 75,181 tagged games. With minimum support of 1\%, the analysis produced 581 rules ending in success. Among games tagged Adventure, Anime and Story Rich, 50.9\% met the target. Dividing that confidence by the tagged sample’s 20.5\% rate gives a lift of 2.48. The joint support was only 1.2\%.\par
+
+\pic{12}{84}
+
+\captext{\textbf{Figure 11.} Support, confidence and lift for rules whose consequent is success [4, §2.12]. Only tagged games enter the denominator.}
+
+\subhead{Reading a rule in business terms}
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.51\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.17\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.19\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.13\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Antecedent & \color{black}\bfseries Support & \color{black}\bfseries Confidence & \color{black}\bfseries Lift \\
+\rowcolor{mist}Adventure + Anime + Story Rich & 1.2\% & 50.9\% & 2.48 \\
+Action + Casual & 2.4\% & 15.8\% & 0.77 \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 7.} Two contrasting rules from the executed notebook. Values are rounded.}
+
+Support counts games that have the tags and meet the target as a fraction of all tagged games. Confidence uses only games with those tags as the denominator. Lift divides confidence by the tagged sample’s 20.5\% base rate. The Action and Casual combination has higher joint support in Table 7 because the combination is common. Its lower confidence makes it less selective.\par
+
+\subhead{Boundary on interpretation}
+
+The tagged sample already has a higher target rate than the full cohort. A developer can use the rule to find a niche to research. Adding those tags to a store page has no demonstrated effect on the outcome.\par
+
+The rule search explores many combinations on one snapshot. Ranking 581 candidates by lift can favour chance patterns, especially at low support. Before using a rule to guide investment, a team should check whether the association recurs in an independent release cohort.\par
+\end{reportpage}

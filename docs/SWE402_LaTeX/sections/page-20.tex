@@ -1,0 +1,24 @@
+\begin{reportpage}{20}
+\pdfbookmark[0]{5.1 Document retrieval and grounded answers}{sec20}
+\heading{5.1}{Document retrieval and grounded answers}
+
+The collector converts Steamworks articles to Markdown. The splitter keeps heading paths, combines short sections and splits long text near paragraph or sentence boundaries. A title and section prefix gives each passage context. The default target of 350 words with 50 words of overlap yields 572 passages, each linked to its source page [2, 7].\par
+
+The Haystack pipeline encodes passages and queries with gemini-embedding-001 in 768 dimensions, using separate document and query modes. MongoDB ranks passages by cosine similarity. Direct questions use five passages. The planner can make four category-filtered searches, take two passages from each and remove repeated sections.\par
+
+{\fontsize{10}{12}\selectfont\setlength{\parskip}{3pt}
+\flowstep{01}{Prepare}{Keep the article heading, category, URL and collection date alongside its text.}
+\flowstep{02}{Index}{Embed each passage once and build a cosine index on the stored vectors.}
+\flowstep{03}{Retrieve}{Embed the question, rank the passages and apply a category filter when requested.}
+\flowstep{04}{Generate}{Ask Gemini for a claim, excerpt number and exact quotation. An empty list signals insufficient evidence.}
+\flowstep{05}{Verify}{Check each quote and resolve each accepted number to the stored article link. Withhold unverified claims.}
+}
+
+\captext{\textbf{Figure 20.} Haystack retrieval path [7]. Preparation and indexing occur before a user asks a question. The last three stages run on demand.}
+
+\subhead{How a citation earns its place}
+
+For direct questions, Gemini returns each claim with a source number and a quotation. The backend checks that the number corresponds to a retrieved excerpt and that the quoted words occur together in that passage after whitespace normalisation. It retries malformed evidence once. If verification fails again, it withholds the answer. The server attaches the stored URL. A matching quotation establishes provenance, but the claim may still misinterpret the quoted condition.\par
+
+Q03 asks how long a new product needs a public Coming Soon page. The answer links to the two-week requirement [3]. Q20 asks which indie game sold the most copies in 2023. The corpus contains publishing guidance and no sales ranking, so the system declined that request.\par
+\end{reportpage}

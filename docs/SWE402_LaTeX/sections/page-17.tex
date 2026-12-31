@@ -1,0 +1,18 @@
+\begin{reportpage}{17}
+\pdfbookmark[0]{4.4 Explaining individual predictions}{sec17}
+\heading{4.4}{Explaining individual predictions}
+
+The application separates two questions. The calibrated score determines the type of plan to prepare. Feature contributions determine which topics deserve investigation. LightGBM produces additive SHAP contributions [10] on the raw model score. An individual contribution therefore cannot be read as a percentage-point change in the calibrated probability.\par
+
+\pic{19}{106}
+
+\captext{\textbf{Figure 18.} SHAP contributions for 2,000 sampled test games. Horizontal position shows direction and magnitude on the raw score. Colour indicates the feature value [4, §3.8].}
+
+\subhead{From a population pattern to a specific search}
+
+Steam Cloud, achievements, language coverage and price feature prominently across the sample. An individual explanation can have a different ordering. For Dream Island: A Skyward Journey, the notebook recorded a calibrated probability of 1.5\%. Two achievements contributed \ensuremath{-}0.342 to the raw score, missing Steam Cloud \ensuremath{-}0.264 and one supported language \ensuremath{-}0.154.\par
+
+The agent maps these factors to questions about achievement support, cloud saves and localisation. A developer can then inspect the implementation effort. A negative contribution does not establish that adding a feature will recover the same amount on the model score.\par
+
+At serving time LightGBM computes per-feature contributions directly. A parity test compares them with TreeExplainer [6]. This keeps the deployed application small while preserving the interpretation checked in the notebook.\par
+\end{reportpage}

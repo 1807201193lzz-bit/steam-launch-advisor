@@ -1,0 +1,39 @@
+\begin{reportpage}{4}
+\pdfbookmark[0]{2 Data sources and preparation}{sec4}
+\heading{2}{Data sources and preparation}
+
+The Fronkon Games Steam Games Dataset [1] contains 154,221 records and 46 columns. It links store attributes such as price, categories, languages and developer names with positive and negative review counts. This makes it possible to derive the outcome and study factors that a developer can specify before launch. The sample covers the broader Steam catalogue, including publishers with substantially more resources than the intended users.\par
+
+\subhead{From store records to an analysis cohort}
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.59\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.19\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Sequential filter & \color{black}\bfseries Removed & \color{black}\bfseries Remaining \\
+\rowcolor{mist}Remove playtest and demo builds & 8,214 & 146,007 \\
+Remove entries without store information & 301 & 145,706 \\
+\rowcolor{mist}Deduplicate by name, developer and release date & 111 & 145,595 \\
+Exclude prices above US\$100 & 346 & 145,249 \\
+\rowcolor{mist}Retain games released from 2014 through 2024 & 55,105 & 90,144 \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 2.} Sequential exclusions in notebook §1.8. Each step operates on the rows left by the preceding step.}
+
+The date filter accounts for most exclusions. A newly listed title can have zero reviews simply because it has been visible for a few days. Restricting the end year reduces this problem. A common measurement horizon is still unavailable because the dataset records lifetime totals at a snapshot.\par
+
+\pic{02}{49}
+
+\captext{\textbf{Figure 1.} Release-year coverage before the final time filter [4, §1.7].}
+
+\subhead{Cohorts used for estimation and evaluation}
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.28\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.28\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Release years & \color{black}\bfseries Games & \color{black}\bfseries Positives & \color{black}\bfseries Target rate \\
+\rowcolor{mist}2014–2022 & 58,999 & 11,866 & 20.1\% \\
+2023 & 13,201 & 1,597 & 12.1\% \\
+\rowcolor{mist}2024 & 17,944 & 1,968 & 11.0\% \\
+All retained years & 90,144 & 15,431 & 17.1\% \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 3.} Exact sample counts from the executed split [4, §3.1]. Only the first row fitted the base learners.}
+\end{reportpage}

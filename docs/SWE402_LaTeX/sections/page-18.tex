@@ -1,0 +1,31 @@
+\begin{reportpage}{18}
+\pdfbookmark[0]{4.5 Four launch scenarios and their search topics}{sec18}
+\heading{4.5}{Four launch scenarios and their search topics}
+
+\subhead{A controlled comparison of four launch proposals}
+
+The notebook’s API example [4, §3.10] describes a self-published Windows RPG with adventure elements, 30 achievements, ten screenshots and a planned release on 12 March 2027. The original game supports English, German, French, Simplified Chinese and Japanese. It offers single-player play, Steam Achievements, Steam Cloud and full controller support.\par
+
+For this comparison, the same request was replayed through FastAPI’s test client using the saved model. Only the USD price and interface language list changed. All four POST /predict calls returned HTTP 200 and the RPG / Adventure cluster. The agent’s query-selection function was then applied to the returned factors [6].\par
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.23\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.16\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.16\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.17\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.28\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Language list & \color{black}\bfseries At \$14.99 & \color{black}\bfseries At \$9.99 & \color{black}\bfseries Change & \color{black}\bfseries Plan emphasis \\
+\rowcolor{mist}Five languages & 54.82\% & 54.82\% & 0.00 pp & Optimisation \\
+English only & 19.30\% & 12.83\% & \ensuremath{-}6.47 pp & Build wishlists \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 12.} Change in percentage points when price falls from \$14.99 to \$9.99. Each row keeps its language list constant. The last column summarises the planning branch.}
+
+With five languages, both prices map to the same displayed estimate. A flat section of the calibration curve can produce equal probabilities even when raw scores differ. With English alone, the lower price coincides with a smaller estimate. The comparison gives the team a reason to investigate localisation costs and the size of each audience before committing to translation.\par
+
+\subhead{A comparison at the original price}
+At \$14.99 the model assigns the five-language configuration an advantage of 35.52 percentage points over English alone. This difference compares two inputs to a fitted model. It cannot tell the team how many additional players will buy the game.\par
+\subhead{From the estimate to a specific search}
+
+For the five-language proposal, self-publishing and limited full-audio coverage trigger marketing and localisation queries. The 54.82\% estimate also exceeds 28.32\%, so the agent searches for launch discounts and visibility. With English alone, limited language coverage moves to the front. Both estimates remain above the 12.1\% benchmark but below the cutoff, so the final query switches to demos and Steam Next Fest.\par
+
+Below the benchmark, the planner prioritises weak factors and considers delaying launch. A developer can select any compared proposal. Sending its validated fields directly to the agent avoids asking a language model to reconstruct the settings from a summary. The developer can still reject the resulting plan or request a revision.\par
+
+A useful follow-up would compare the likely translation bill with audience evidence. The four requests isolate model sensitivity. They do not observe how the same players would have responded to a different release.\par
+\end{reportpage}

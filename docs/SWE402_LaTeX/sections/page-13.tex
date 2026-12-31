@@ -1,0 +1,30 @@
+\begin{reportpage}{13}
+\pdfbookmark[0]{4 Model development and selection}{sec13}
+\heading{4}{Model development and selection}
+
+Training used 58,999 releases from 2014–2022 (20.1\% positive). The 13,201 games from 2023 (12.1\%) supported model selection, calibration and threshold choice. The final test used 17,944 games from 2024 (11.0\%). This order approximates deployment on a newer market. Five stratified folds within the training years provide a second comparison of model families.\par
+
+I use average precision, labelled PR-AUC in the notebook, as the main ranking measure [11]. It weights precision by gains in recall. A system that predicted failure for every game in 2024 would be 89\% accurate while missing all 1,968 positives. The prior baseline makes the class imbalance explicit.\par
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.30\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.21\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.23\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.26\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Candidate & \color{black}\bfseries CV PR-AUC & \color{black}\bfseries 2023 PR-AUC & \color{black}\bfseries 2023 ROC-AUC \\
+\rowcolor{mist}Prior baseline & 0.201 & 0.121 & 0.500 \\
+Logistic regression & 0.539 & 0.476 & 0.828 \\
+\rowcolor{mist}Random forest & 0.587 & 0.541 & 0.851 \\
+XGBoost & 0.594 & 0.536 & 0.852 \\
+\rowcolor{mist}LightGBM & 0.598 & 0.542 & 0.852 \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 8.} Five-fold training averages and 2023 validation results before tuning [4, §3.3].}
+
+\pic{15}{54}
+
+\captext{\textbf{Figure 14.} Validation precision–recall and ROC curves. The latter compare true-positive and false-positive rates across cutoffs [4].}
+
+\subhead{Why select a boosted tree model?}
+
+Logistic regression provides a transparent linear reference. Random forest averages trees, while XGBoost and LightGBM build trees sequentially to correct earlier errors [9]. Tree splits can represent the reversal in language count without specifying a turning point in advance.\par
+
+LightGBM led random forest by only 0.001 in validation average precision. Its training-fold ranking was also strongest, and the recorded comparison took 12.8 seconds against 47.8 seconds for random forest. The timing applies to this run. The small validation gap is too narrow to claim that LightGBM will consistently win on future releases.\par
+\end{reportpage}

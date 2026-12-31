@@ -1,0 +1,27 @@
+\begin{reportpage}{22}
+\pdfbookmark[0]{5.3 Agent decisions and approval workflow}{sec22}
+\heading{5.3}{Agent decisions and approval workflow}
+
+{\fontsize{10}{12}\selectfont\setlength{\parskip}{3pt}
+\flowstep{01}{Understand}{Read the message in context. A structured proposal from the comparison screen can bypass text extraction.}
+\flowstep{02}{Route}{Send a rule question to retrieval. Ask for missing launch details before requesting a score.}
+\flowstep{03}{Predict}{Call \texttt{POST /predict}. A failed call stops the workflow before any plan is drafted.}
+\flowstep{04}{Research}{Map negative contributions to search topics and check the timeline against release constraints.}
+\flowstep{05}{Draft}{Combine the score, supporting passages, milestones and comparable titles. Flag gaps in the evidence.}
+\flowstep{06}{Confirm}{Wait for approval. A rejection skips the save. Approval stores the plan and produces a PDF and an ICS file.}
+}
+
+\captext{\textbf{Figure 21.} LangGraph decision sequence. A direct question or missing information can end the current turn before prediction. The final step waits for a separate user decision.}
+
+\subhead{Example of an infeasible date}
+
+For example, if a team requests a launch in seven days with no public store page, the two-week Coming Soon requirement already conflicts with the date [3]. The scheduler moves overdue tasks to the current day and shows a warning. If the page is already public, the application still lacks the exact publication timestamp. Asking for that date would allow a stronger check.\par
+
+The current scheduler allows ten calendar days for the store review as an approximation to seven business days, then 14 days of public visibility. With no live page, that gives a planning date 24 days from today. The 30-day build submission lead is an internal buffer. Estimated festival dates also need verification. These distinctions prevent a project preference from being presented as a platform rule.\par
+
+\subhead{What happens when evidence is missing?}
+
+Live progress shows the tool sequence and lets the user inspect the request, result and retrieved evidence. The planner strips invalid source numbers. If every search fails, it reports the gap and instructs Gemini to avoid official claims. Drafting failures can trigger a labelled fallback. The direct Q\&A quotation check on page 20 does not validate every planning recommendation.\par
+\subhead{How the user follows a decision}
+The interface receives progress events from \texttt{POST /agent/chat/stream}. A developer can check the parameters of the prediction request, open the matching article and then approve or reject the plan through \texttt{POST /agent/confirm}. This separates the cost of exploring a draft from the decision to keep it.\par
+\end{reportpage}

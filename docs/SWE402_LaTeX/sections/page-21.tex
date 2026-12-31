@@ -1,0 +1,37 @@
+\begin{reportpage}{21}
+\pdfbookmark[0]{5.2 Retrieval and generation experiments}{sec21}
+\heading{5.2}{Retrieval and generation experiments}
+
+The evaluation used 17 answerable questions and three unsupported requests. A hit requires a matching source file and reference phrase in a retrieved passage. Hit@5 measures how often that happens in the first five. MRR@10 averages the reciprocal rank of the first match, with zero for no match within ten results [7].\par
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.23\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.11\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.15\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.16\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.35\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Words / overlap & \color{black}\bfseries Top k & \color{black}\bfseries Hit@5 & \color{black}\bfseries MRR@10 & \color{black}\bfseries Citation precision \\
+\rowcolor{mist}200 / 30 & 5 & 0.941 & 0.748 & 0.841 \\
+350 / 50 & 3 & 0.941 & 0.811 & 0.892 \\
+\rowcolor{mist}350 / 50 & 5 & 0.941 & 0.811 & 0.890 \\
+350 / 50 & 8 & 0.941 & 0.811 & 0.859 \\
+\rowcolor{mist}500 / 75 & 5 & 0.941 & 0.841 & 0.863 \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 13.} Direct question answering. Retrieval uses up to ten hits for evaluation. The top-k setting controls how many passages enter generation, so 350-word runs share retrieval scores.}
+
+The longest chunks retrieved the first matching passage sooner. At five passages, 350 words gave the highest citation precision. Three passages had a slight precision advantage of 0.002 over five but left less surrounding evidence for the generator.\par
+
+\subhead{Generation and refusal checks in the saved experiment}
+
+The 12 December 2026 experiment [7] used gemini-3.5-flash-lite for answers and gemini-3.8-flash for review. At 350/50 and five passages, all 17 answerable cases matched the expected facts and all three unsupported cases were refused. Judged faithfulness averaged 1.000 and generation took 1.4 seconds on average. These are historical results from before the stricter quote check. The later deployment check on page 23 covers one question.\par
+
+\par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.13\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.26\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.61\linewidth-2\tabcolsep\relax}}
+\rowcolor{shade}\color{black}\bfseries Case & \color{black}\bfseries Expected evidence & \color{black}\bfseries What the check revealed \\
+\rowcolor{mist}Q01 & Steam Direct Fee & The answer gives US\$100 per application and links to the fee overview and purchase instructions. \\
+Q07 & Discount timing after a price change & The 200-word run used “30-day” where the evaluator expected “30 days”. The exact string test missed a valid expression. \\
+\rowcolor{mist}Q14 & Wishlist notifications & The gold passage ranked eighth. Other retrieved sections still contained relevant launch information. \\
+Q18–20 & No supporting article & The system declined revenue-share, shader preference and sales-ranking requests. \\
+\end{tabular}\par\endgroup
+
+\captext{\textbf{Table 14.} Cases from the saved evaluation. Q07 illustrates a scoring error. Q14 tests whether a single reference phrase covers all valid evidence.}
+
+At 350 words, eight excerpts raised Hit@8 to 1.000 but citation precision fell to 0.859. Five excerpts kept the reading burden lower. Repeating the full evaluation on unseen questions would test the revised verifier.\par
+\end{reportpage}

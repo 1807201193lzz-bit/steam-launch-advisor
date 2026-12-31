@@ -1,0 +1,20 @@
+\begin{reportpage}{19}
+\pdfbookmark[0]{5 System architecture and design decisions}{sec19}
+\heading{5}{System architecture and design decisions}
+
+\pic{20}{90}
+
+\captext{\textbf{Figure 19.} Runtime components and data exchanges [6]. FastAPI and the agent share a container. The prediction tool calls the HTTP endpoint within that service. MongoDB stores both vectors and application records.}
+
+\subhead{One prediction path for forms and conversation}
+
+Streamlit submits a game, a question or an ongoing conversation to FastAPI. LangGraph routes a rule question directly to retrieval. For a launch request it checks the genre, price and release date, asking for missing information. Zero is a valid price. A supplied scenario bypasses language extraction so its numeric inputs stay intact.\par
+
+The agent calls POST /predict over HTTP with the header \texttt{X-Client: agent}. The form and simulator use the same endpoint. This adds a local HTTP call but keeps validation, prediction and logging consistent across clients. The backend loads the saved pipeline and cluster model once. Comparing features and scores with 3,000 notebook records helps detect differences between training and serving.\par
+
+\subhead{Why separate retrieval, planning and approval?}
+
+A deterministic mapping turns negative factors into a small set of searches. The agent can inspect the evidence and record why each search was made. Hosted Gemini interprets free text and drafts actions from the retrieved passages. Calendar calculations run in Python so that repeated requests with the same dates follow the same scheduling rules.\par
+
+LangGraph pauses before execution. Approval creates a stored plan, PDF and calendar. Rejection allows revision. Request history and agent traces remain separate from approved plans.\par
+\end{reportpage}
