@@ -211,11 +211,11 @@ def score_run(questions, rows, judgement) -> dict:
     return {"metrics": metrics, "rows": out_rows}
 
 
-def evaluate_generation(questions, embedder) -> dict:
+def evaluate_generation(questions, embedder, runs=GENERATION_RUNS) -> dict:
     cache = load_gen_cache()
     judge = GoogleGenAIChatGenerator(model=JUDGE_MODEL, generation_kwargs={"temperature": 0.0})
     results = {}
-    for words, overlap, top_k in GENERATION_RUNS:
+    for words, overlap, top_k in runs:
         name = f"w{words}_o{overlap}_k{top_k}"
         rows = generate_answers(questions, embedder, cache, words, overlap, top_k)
         results[name] = score_run(questions, rows, judge_run(judge, cache, name, rows))
@@ -224,9 +224,11 @@ def evaluate_generation(questions, embedder) -> dict:
 
 
 def main() -> None:
+    global GEN_CACHE
     parser = argparse.ArgumentParser()
     parser.add_argument("--retrieval", action="store_true")
     parser.add_argument("--generation", action="store_true")
+    parser.add_argument("--release", action="store_true", help="Evaluate the deployed configuration only")
     args = parser.parse_args()
     questions, embedder = load_questions(), CachedQueryEmbedder()
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -236,9 +238,15 @@ def main() -> None:
     if args.retrieval:
         out = {"meta": meta, "retrieval": evaluate_retrieval(questions, embedder)}
         (RESULTS_DIR / "retrieval.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
-    if args.generation:
-        out = {"meta": meta, "generation": evaluate_generation(questions, embedder)}
-        (RESULTS_DIR / "generation.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    if args.generation or args.release:
+        runs = GENERATION_RUNS
+        filename = "generation.json"
+        if args.release:
+            GEN_CACHE = BACKEND / "outputs" / "generation_cache_v122.json"
+            runs = [(settings.chunk_words, settings.chunk_overlap, settings.top_k)]
+            filename = "generation_1.2.2.json"
+        out = {"meta": meta, "generation": evaluate_generation(questions, embedder, runs)}
+        (RESULTS_DIR / filename).write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"done {stamp}")
 
 

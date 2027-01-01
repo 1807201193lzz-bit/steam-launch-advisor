@@ -8,7 +8,7 @@
 \flowstep{03}{Predict}{Call \texttt{POST /predict}. A failed call stops the workflow before any plan is drafted.}
 \flowstep{04}{Research}{Map negative contributions to search topics and check the timeline against release constraints.}
 \flowstep{05}{Draft}{Combine the score, supporting passages, milestones and comparable titles. Flag gaps in the evidence.}
-\flowstep{06}{Confirm}{Wait for approval. A rejection skips the save. Approval stores the plan and produces a PDF and an ICS file.}
+\flowstep{06}{Confirm}{Wait for approval. A rejection skips the save. Approval creates a PDF and an ICS file and saves both with the plan.}
 }
 
 \captext{\textbf{Figure 21.} LangGraph decision sequence. A direct question or missing information can end the current turn before prediction. The final step waits for a separate user decision.}
@@ -21,7 +21,7 @@ The current scheduler allows ten calendar days for the store review as an approx
 
 \subhead{What happens when evidence is missing?}
 
-Live progress shows the tool sequence and lets the user inspect the request, result and retrieved evidence. The planner strips invalid source numbers. If every search fails, it reports the gap and instructs Gemini to avoid official claims. Drafting failures can trigger a labelled fallback. The direct Q\&A quotation check on page 20 does not validate every planning recommendation.\par
+Live progress shows the tool sequence and lets the user inspect the request, result and retrieved evidence. The revised planner checks cited actions in a separate Gemini call, verifies quotations against the passages and removes unsupported actions. If every search fails, it reports the gap and instructs Gemini to avoid official claims. Drafting failures can trigger a labelled fallback. Model-based experiments remain suggestions without policy citations.\par
 \subhead{How the user follows a decision}
 The interface receives progress events from \texttt{POST /agent/chat/stream}. A developer can check the parameters of the prediction request, open the matching article and then approve or reject the plan through \texttt{POST /agent/confirm}. This separates the cost of exploring a draft from the decision to keep it.\par
 \end{reportpage}

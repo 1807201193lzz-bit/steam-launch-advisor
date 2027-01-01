@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.agent.actions import research_queries
 from app.agent.tools import PredictionAPI
-from app.agent.graph import AgentDeps, GameDraft, LaunchAgent, PlanAction, PlanDraft, Understanding
+from app.agent.graph import CitationReview, Support, AgentDeps, GameDraft, LaunchAgent, PlanAction, PlanDraft, Understanding
 from app.db import MemoryStore
 from app.main import app, get_agent, get_store
 from app.ml.predictor import SuccessPredictor
@@ -25,6 +25,8 @@ class ScriptedLLM:
     def __call__(self, system, prompt, schema):
         self.calls.append(schema.__name__)
         message = prompt.split("User's latest message:")[-1].lower()
+        if schema is CitationReview:
+            return CitationReview(supported=[Support(action=1, source=1, quote="Read this official Steamworks guidance")])
         if schema is Understanding:
             if "fee" in message:
                 return Understanding(intent="docs_question", docs_question="How much is the Steam Direct fee?")
@@ -50,7 +52,7 @@ class FakeRAG:
     def retrieve(self, question, top_k=None, category=None):
         self.queries.append((question, category))
         return [Source(1, f"Doc for {category}", "Overview", f"https://partner.steamgames.com/doc/{category}", 0.9,
-                       f"Guidance about {category}.")]
+                       f"Read this official Steamworks guidance about {category}.")]
 
     def ask(self, question, top_k=None, category=None):
         s = Source(1, "Steam Direct Fee", "Overview", "https://partner.steamgames.com/doc/gettingstarted/appfee",
@@ -118,7 +120,7 @@ def test_missing_details_then_plan_then_confirm(predictor, similar):
     assert plan["game_name"] == "Card Crawler"
     assert plan["report_pdf"].startswith(b"%PDF")
     assert plan["calendar_ics"].count("BEGIN:VEVENT") == len(plan["milestones"])
-    assert [s["tool"] for s in done["trace"]] == ["save_launch_plan", "create_launch_calendar", "generate_pdf_report"]
+    assert [s["tool"] for s in done["trace"]] == ["create_launch_calendar", "generate_pdf_report", "save_launch_plan"]
 
 
 def test_reject_saves_nothing(predictor, similar):

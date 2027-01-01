@@ -10,9 +10,7 @@
 
 {\fontsize{11}{13.4}\selectfont \href{https://partner.steamgames.com/doc/store/coming_soon}{[3] Valve Corporation. Coming Soon. Steamworks Documentation, retrieved 11 December 2026.}\par}
 
-\subhead{Evidence supplied with the source ZIP}
-
-{\fontsize{11}{13.4}\selectfont Source revision c7ba99f. The archive SWE402\_Assignment\_Source\_1.2.1.zip includes the following evidence.\par}
+\subhead{Repository evidence and local verification}
 
 {\fontsize{11}{13.4}\selectfont [4] notebooks/steam\_eda\_modeling.ipynb, executed sections 1.1–3.11. The opening chart groups the cleaned rows by release\_year and averages the binary success label.\par}
 
@@ -22,11 +20,7 @@
 
 {\fontsize{11}{13.4}\selectfont [7] backend/eval/RESULTS.md, rag\_eval\_set.json and results/ contain the evaluation protocol and outputs.\par}
 
-{\fontsize{11}{13.4}\selectfont [8] docker-compose.yml and README.md. Public image repositories and tags\par}
-
-{\fontsize{11}{13.4}\selectfont \href{https://hub.docker.com/r/leizhz/steam-advisor-frontend}{leizhz/steam-advisor-frontend:1.2.1}\par}
-
-{\fontsize{11}{13.4}\selectfont \href{https://hub.docker.com/r/leizhz/steam-advisor-backend}{leizhz/steam-advisor-backend:1.2.0}\par}
+{\fontsize{11}{13.4}\selectfont [8] docker-compose.yml specifies the image tags listed on page 1. README.md explains how to run the application.\par}
 
 \subhead{Methodological references}
 
@@ -42,7 +36,7 @@ The executed notebook contains the original outputs. To rerun it, obtain games.c
 
 \captext{Figures 1–18 use notebook outputs. Figures 19–21 explain the architecture. Figures 22–25 are frames from the submitted video showing frontend and backend 1.2.0. The calendar update followed recording.}
 
-\captext{The 20-question evaluation in §5.2 predates the updated quote validation. The saved outputs can be audited without a live key. A new run uses the configured Gemini models and requires quota.}
+\captext{Table 13 describes the original experiment. The additional check in §5.2 used the default 350/50 configuration with five passages. See \texttt{backend/eval/RESULTS.md} for the release metrics and error analysis. Repeating generation consumes Gemini quota.}
 \subhead{Video guide}
 \captext{In the 8 minute 47 second recording, Market insights begins at 02:42, evaluation at 03:19 and rules lookup at 04:25. The agent starts at 05:16. Approval and downloads appear around 07:11, followed by History at 07:21 and the deployment overview at 07:53.}
 \end{reportpage}

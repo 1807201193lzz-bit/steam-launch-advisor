@@ -359,12 +359,17 @@ def sidebar_brand() -> None:
     info = status or {}
     gemini = ("Key configured" if info.get("rag_configured") else "Key missing") if status else "Unknown"
     facts = [("db", "Storage · " + esc(info.get("storage", "Unknown"))),
+             ("db", "Vector search · " + esc(info.get("vector_search", "Unknown"))),
              ("bot", "Gemini · " + gemini), ("chart", "Model · " + esc(info.get("model_version", "Unknown")))]
     rows = "".join(f'<div class="sla-fact">{icon(g, 15, "#6b7d88")}<span>{t}</span></div>' for g, t in facts)
     raw(f"""<div class="sla-brand"><div class="sla-logo"></div><div>
         <div class="sla-brand-name">Launch Advisor</div><div class="sla-brand-tag">Steam indie launch planning</div>
         </div></div><span class="sla-status"><span class="sla-dot{live}" style="background:{dot}"></span>{esc(text)}</span>
         <div class="sla-facts">{rows}</div>""")
+    if info.get("storage") == "Temporary memory":
+        st.warning("Storage is temporary. Keep the backend running until MongoDB reconnects.")
+    elif info.get("vector_search") in {"Not ready", "Unavailable"}:
+        st.warning("Documentation search is unavailable. Predictions still work.")
 
 
 # ---------------------------------------------------------------- prediction
@@ -397,7 +402,7 @@ def prediction_summary(pred: dict[str, Any]) -> None:
             f'<span class="sla-dot" style="background:{colour}"></span>{label}</span>')
     cards = "".join([
         kpi("chart", "vs. 2023 average", f"{base:.1%} avg", f"{trend} for your game"),
-        kpi("flag", "Success threshold", f"{thr:.1%}", to_thr),
+        kpi("flag", "Success threshold", f"{thr:.2%}", to_thr),
         kpi("layers", "Market segment", esc(pred["segment"]["name"]), "K-means cluster of similar games", small=True),
         kpi("target", "Outlook", label, esc(meaning), small=True, colour=colour),
     ])
@@ -481,10 +486,14 @@ def plan_actions(plan: dict[str, Any], sources: dict[int, dict]) -> None:
         cites = "".join(f'<a class="sla-cite" href="{esc(sources[n]["url"])}" target="_blank" '
                         f'title="{esc(sources[n]["title"])} › {esc(sources[n]["section"])}">{n}</a>'
                         for n in a["sources"] if n in sources)
+        evidence = "".join(f'<div class="sla-action-d">[{n}] “{esc(q)}”</div>'
+                           for n, q in zip(a["sources"], a.get("evidence", [])))
+        if evidence:
+            evidence = f"<details><summary>Steamworks evidence</summary>{evidence}</details>"
         cards.append(f'<div class="sla-glass sla-action"><div class="sla-action-n">{i}</div><div>'
                      f'<div class="sla-action-t">{esc_md(a["title"])}{cites}</div>'
                      f'<div class="sla-action-d">{esc_md(a["what_to_do"])}</div>'
-                     f'<div class="sla-why"><b>Why</b><span>{esc_md(a["why"])}</span></div></div></div>')
+                     f'<div class="sla-why"><b>Why</b><span>{esc_md(a["why"])}</span></div>{evidence}</div></div>')
     raw("".join(cards))
 
 

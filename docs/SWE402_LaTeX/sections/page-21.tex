@@ -20,7 +20,7 @@ The longest chunks retrieved the first matching passage sooner. At five passages
 
 \subhead{Generation and refusal checks in the saved experiment}
 
-The 12 December 2026 experiment [7] used gemini-3.5-flash-lite for answers and gemini-3.8-flash for review. At 350/50 and five passages, all 17 answerable cases matched the expected facts and all three unsupported cases were refused. Judged faithfulness averaged 1.000 and generation took 1.4 seconds on average. These are historical results from before the stricter quote check. The later deployment check on page 23 covers one question.\par
+The 12 December 2026 experiment [7] used gemini-3.5-flash-lite for answers and gemini-3.8-flash for review. At 350/50 and five passages, all 17 answerable cases matched the expected facts and all three unsupported cases were refused. Judged faithfulness averaged 1.000 and generation took 1.4 seconds on average. These are historical results from before the stricter quote check. The following check uses the updated verifier.\par
 
 \par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
 \begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.13\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.26\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.61\linewidth-2\tabcolsep\relax}}
@@ -33,5 +33,6 @@ Q18–20 & No supporting article & The system declined revenue-share, shader pre
 
 \captext{\textbf{Table 14.} Cases from the saved evaluation. Q07 illustrates a scoring error. Q14 tests whether a single reference phrase covers all valid evidence.}
 
-At 350 words, eight excerpts raised Hit@8 to 1.000 but citation precision fell to 0.859. Five excerpts kept the reading burden lower. Repeating the full evaluation on unseen questions would test the revised verifier.\par
+\subhead{Repeat check with the revised verifier}
+The local 1.2.2 build answered all 17 supported questions with citations and refused all three unsupported requests. Citation precision was 0.882. The judge accepted 35 of 35 claims, but only 13 answers matched every required string. Q02 wrote 1000 without a comma. Q10 used “single” instead of “one”. Q09 omitted the demo requirement and Q16 did not explicitly name pre-generated content. A supported answer can still be incomplete. These checks reuse the development questions [7].\par
 \end{reportpage}

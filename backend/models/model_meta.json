@@ -168,9 +168,9 @@
   "decision_threshold": 0.2832,
   "recent_base_rate": 0.121,
   "risk_bands": {
-    "low": "p < 0.12 (below the 2023 average success rate)",
-    "moderate": "0.12 <= p < 0.28",
-    "high": "p >= 0.28 (model predicts success)"
+    "low": "p < 0.1210 (below the 2023 average success rate)",
+    "moderate": "0.1210 <= p < 0.2832",
+    "high": "p >= 0.2832 (model predicts success)"
   },
   "best_params": {
     "n_estimators": 550,

@@ -21,7 +21,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import Response, StreamingResponse
 
 from app.config import settings
-from app.db import MemoryStore, MongoStore, Store, now_iso
+from app.db import RecoveringStore, MongoStore, Store, now_iso
 from app.ml.predictor import SuccessPredictor
 from app.schemas import (AgentChatInput, AgentConfirmInput, AgentOut, AskInput, AskOut, GameInput, PredictionOut,
                          SearchOut, SourceOut)
@@ -53,12 +53,7 @@ def get_rag_service():
 
 @lru_cache(maxsize=1)
 def get_store() -> Store:
-    """MongoDB when reachable; otherwise an in-memory store so the API still works (plans are then not kept)."""
-    try:
-        return MongoStore()
-    except Exception:
-        log.exception("MongoDB not reachable, using in-memory storage")
-        return MemoryStore()
+    return RecoveringStore()
 
 
 @lru_cache(maxsize=1)
@@ -84,7 +79,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Steam Indie Launch Advisor API", version="1.0.0", lifespan=lifespan,
+app = FastAPI(title="Steam Indie Launch Advisor API", version="1.2.2", lifespan=lifespan,
               description="Predicts the launch success of an indie game on Steam and answers questions "
                           "about Steam's publishing rules with cited sources.")
 
@@ -99,15 +94,30 @@ def health(predictor: SuccessPredictor = Depends(get_predictor)):
 def services(store: Store = Depends(get_store)):
     """Current database connectivity and Gemini configuration. Does not spend API quota."""
     storage = "Temporary memory"
+    vector = "Unavailable"
+    if isinstance(store, RecoveringStore):
+        store = store.connected()
     if isinstance(store, MongoStore):
         try:
             from pymongo import timeout
+            from app.rag.store import vector_ready
             with timeout(2):
                 store.client.admin.command("ping")
-            storage = "Connected"
+                storage = "Connected"
+                vector = "Ready" if vector_ready(store.client) else "Not ready"
         except Exception:
-            storage = "Unavailable"
-    return {"storage": storage, "gemini_configured": settings.has_gemini_key}
+            if storage != "Connected":
+                storage = "Unavailable"
+    return {"storage": storage, "vector_search": vector, "gemini_configured": settings.has_gemini_key}
+
+
+@app.get("/ready", tags=["general"])
+def ready(response: Response, store: Store = Depends(get_store)):
+    """Check actual vector retrieval and key presence, without calling Gemini."""
+    status = services(store)
+    if status["vector_search"] != "Ready" or not status["gemini_configured"]:
+        response.status_code = 503
+    return status
 
 
 @app.get("/options", tags=["general"])

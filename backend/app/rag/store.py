@@ -12,7 +12,20 @@ from haystack_integrations.document_stores.mongodb_atlas import MongoDBAtlasDocu
 from pymongo import MongoClient
 from pymongo.operations import SearchIndexModel
 
-from app.config import FULLTEXT_INDEX_NAME, VECTOR_INDEX_NAME, settings
+from app.config import FULLTEXT_INDEX_NAME, VECTOR_INDEX_NAME, collection_name, settings
+
+
+def vector_ready(client) -> bool:
+    """Probe the index with an existing vector. An empty result is not a healthy search."""
+    coll = client[settings.mongodb_db][collection_name(settings.chunk_words, settings.chunk_overlap)]
+    sample = coll.find_one({}, {"embedding": 1})
+    if not sample or len(sample.get("embedding", [])) != settings.embed_dim:
+        return False
+    return bool(list(coll.aggregate([
+        {"$vectorSearch": {"index": VECTOR_INDEX_NAME, "path": "embedding",
+                           "queryVector": sample["embedding"], "numCandidates": 20, "limit": 1}},
+        {"$project": {"_id": 1}},
+    ])))
 
 
 def ensure_collection_and_index(collection: str, dim: int = settings.embed_dim, timeout_s: int = 180) -> None:

@@ -59,7 +59,8 @@ cd backend
 | `POST /rag/search` | retrieval only: most relevant documentation excerpts |
 | `POST /agent/chat` | agent conversation turn (keep `thread_id` to continue); may ask back for missing details |
 | `POST /agent/chat/stream` | completed LangGraph steps as NDJSON followed by the final chat result |
-| `GET /services` | database connectivity and Gemini key configuration, without a billable model call |
+| `GET /services` | database connectivity, vector probe and key configuration |
+| `GET /ready` | 503 when search is unavailable or a key is missing. No Gemini call. |
 | `POST /agent/confirm` | human-in-the-loop approval: save the plan, create the `.ics` calendar and the PDF report |
 | `GET /requests` | log of every prediction and question (MongoDB `requests`), with the caller: `ui`, `agent` or `api` |
 | `GET /plans`, `GET /plans/{id}` | saved launch plans (MongoDB) |
@@ -83,7 +84,7 @@ it inside `frontend/`. The page background is chosen with `UI_BACKGROUND`: `suns
 ## Setup & run (Docker)
 
 The public images support Linux AMD64 and ARM64. Docker selects the platform automatically.
-`leizhz/steam-advisor-backend:1.2.0` and `leizhz/steam-advisor-frontend:1.2.1`.
+`leizhz/steam-advisor-backend:1.2.2` and `leizhz/steam-advisor-frontend:1.2.2`.
 
 1. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` (a free key from https://aistudio.google.com).
    Keys are only read from the environment; they are never stored in the images.
@@ -103,12 +104,24 @@ images and reach Gemini. Ports 8000 and 8501 must be free.
 
 Since 1.1.0, direct Steamworks Q&A (including the agent's rules route) asks Gemini for claims,
 source IDs and supporting quotations. The backend verifies each quotation against the
-corresponding retrieved passage, ignoring whitespace differences, and renders citation numbers.
+corresponding retrieved passage, ignoring whitespace differences and paired Markdown bold markers.
 Invalid evidence triggers one regeneration with the same passages. If validation still fails,
 the application withholds the answer. A matched quote proves its origin, not that every
-interpretation is correct. Check the linked section before acting. Launch plan generation
-uses a separate source-number check. The original 20-question evaluation in backend/eval
-describes the 1.0.0 system. The 1.1.0 evaluator uses a separate generation cache.
+interpretation is correct. Check the linked section before acting.
+
+### Release checks (1.2.2)
+
+The planner checks cited actions in a separate Gemini call and matches each returned quote
+to its source. Unsupported actions are omitted. Model experiments can be uncited.
+Approval triggers file creation. Both files and the plan are saved together.
+During a MongoDB outage the process buffers new records in memory. It retries on the next operation
+after five seconds and replays buffered records by ID. Keep the backend running until storage
+shows Connected. Restarting before recovery loses unsynced data.
+
+Use `/ready` to check the local index without spending quota. A configured key can still be
+invalid or out of quota. Ask a known question in the UI to test Gemini itself.
+From `backend/`, run `python -m eval.evaluate_rag --release` with a reachable indexed database
+and Gemini key to reproduce the 20-question check. The historical comparison remains separate.
 
 Without a Gemini key the prediction page still works; the agent and the rules Q&A need the key.
 To use MongoDB Atlas instead of the bundled database, set `COMPOSE_MONGODB_URI` in `.env`.
@@ -116,7 +129,7 @@ To use MongoDB Atlas instead of the bundled database, set `COMPOSE_MONGODB_URI` 
 Build the images from source instead of pulling them:
 
 ```powershell
-docker compose -f docker-compose.yml -f docker-compose.build.yml build
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
 
@@ -125,7 +138,7 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml build
 The release calendar stays in English on all three evaluation forms, including when
 the browser is set to another language. Select a day or enter YYYY/MM/DD or YYYY-MM-DD.
 The video shows both images at 1.2.0. The subsequent 1.2.1 patch changes only
-the frontend date picker. The backend, model and API are unchanged.
+the frontend date picker. That patch left the backend, model and API unchanged.
 
 Run `docker compose up -d` to start the matching frontend and backend with
 live agent progress, tabbed plans, comparison charts and Market insights.

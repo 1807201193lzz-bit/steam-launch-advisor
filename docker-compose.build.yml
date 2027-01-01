@@ -1,7 +1,9 @@
 # Adds build instructions, for building the images from source instead of pulling them:
-#   docker compose -f docker-compose.yml -f docker-compose.build.yml build
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 services:
   backend:
+    image: steam-check-backend:1.2.2
     build: ./backend
   frontend:
+    image: steam-check-frontend:1.2.2
     build: ./frontend

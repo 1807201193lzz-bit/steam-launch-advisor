@@ -5,7 +5,7 @@ from datetime import date, timedelta
 import pytest
 
 from app.agent.actions import COMING_SOON_MIN_DAYS, earliest_release, launch_milestones, report_pdf
-from app.agent.graph import AgentDeps, GameDraft, LaunchAgent, PlanAction, PlanDraft, Understanding
+from app.agent.graph import CitationReview, Support, AgentDeps, GameDraft, LaunchAgent, PlanAction, PlanDraft, Understanding
 from app.db import MemoryStore
 from app.ml.predictor import OUTLOOK_LABELS, SuccessPredictor
 from app.ml.similar import SimilarGames
@@ -24,6 +24,8 @@ class ScenarioLLM:
         self.prompts.append(prompt)
         if self.fail_all:
             raise RuntimeError("503 UNAVAILABLE")
+        if schema is CitationReview:
+            return CitationReview(supported=[Support(action=1, source=1, quote="Read this official Steamworks guidance")])
         if schema is Understanding:
             message = prompt.split("User's latest message:")[-1].lower()
             return next((u for key, u in self.rules.items() if key in message), Understanding(intent="other"))

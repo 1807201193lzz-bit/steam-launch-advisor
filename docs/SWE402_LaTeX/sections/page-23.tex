@@ -19,19 +19,21 @@ launch\_plans & Proposal, milestones and downloadable files & After explicit app
 
 \subhead{What ran on the submission machine}
 
-The submitted Compose file pins the images below. Both application tags were publicly visible on Docker Hub for Linux AMD64 and ARM64. All three local containers reported healthy. The browser tests ran on the local deployment. Registry checks alone cannot establish that a new host will start successfully.\par
+The default Compose file pins the public images below. Both application tags were publicly visible on Docker Hub for Linux AMD64 and ARM64. All three local containers reported healthy. The browser tests ran on the local deployment. Registry checks alone cannot establish that a new host will start successfully.\par
 
 \par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
 \begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.25\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.55\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.20\linewidth-2\tabcolsep\relax}}
 \rowcolor{shade}\color{black}\bfseries Service & \color{black}\bfseries Image & \color{black}\bfseries Local check \\
-\rowcolor{mist}Streamlit & leizhz/steam-advisor-frontend:1.2.1 & Healthy \\
-FastAPI & leizhz/steam-advisor-backend:1.2.0 & Healthy \\
+\rowcolor{mist}Streamlit & leizhz/steam-advisor-frontend:1.2.2 & Healthy \\
+FastAPI & leizhz/steam-advisor-backend:1.2.2 & Healthy \\
 \rowcolor{mist}MongoDB & mongodb/mongodb-atlas-local:8 & Healthy \\
 \end{tabular}\par\endgroup
 
-\captext{\textbf{Listing 1.} Local service health and configured image tags [8]. The recording used frontend 1.2.0. Patch 1.2.1 standardises the calendar language without changing the API.}
+\captext{\textbf{Listing 1.} Local service health and configured image tags [8]. The video shows 1.2.0. Version 1.2.1 fixed the calendar language. Version 1.2.2 adds evidence review and storage recovery.}
 
 A live question initially returned no passages even though all 572 vectors were present. The vector index was missing. After the project’s index helper rebuilt it, the index reported READY. The Coming Soon query retrieved five passages and returned the correct two-week rule with one citation. A database ping alone would have missed this failure.\par
+
+A separate cold start of local build 1.2.2 loaded 572 passages into an empty database. A free-text request triggered prediction and four searches. Review removed one action. Approval saved the five remaining actions, including three with verified quotes. I retrieved the PDF and calendar, then checked the request log.\par
 
 To reproduce, copy \texttt{.env.example} to \texttt{.env}, supply a Gemini API key and run \texttt{docker compose up -d}. Open localhost:8501 and inspect the FastAPI specification at localhost:8000/docs. Test a known question before demonstrating the planner. Keep the private .env file outside the submission.\par
 \end{reportpage}

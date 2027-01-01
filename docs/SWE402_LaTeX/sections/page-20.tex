@@ -18,7 +18,7 @@ The Haystack pipeline encodes passages and queries with gemini-embedding-001 in 
 
 \subhead{How a citation earns its place}
 
-For direct questions, Gemini returns each claim with a source number and a quotation. The backend checks that the number corresponds to a retrieved excerpt and that the quoted words occur together in that passage after whitespace normalisation. It retries malformed evidence once. If verification fails again, it withholds the answer. The server attaches the stored URL. A matching quotation establishes provenance, but the claim may still misinterpret the quoted condition.\par
+For direct questions, Gemini returns each claim with a source number and a quotation. The backend checks that the number corresponds to a retrieved excerpt and that the quoted words occur together in that passage after normalising whitespace and Markdown bold markers. It retries malformed evidence once. If verification fails again, it withholds the answer. The server attaches the stored URL. A matching quotation establishes provenance, but the claim may still misinterpret the quoted condition.\par
 
 Q03 asks how long a new product needs a public Coming Soon page. The answer links to the two-week requirement [3]. Q20 asks which indie game sold the most copies in 2023. The corpus contains publishing guidance and no sales ranking, so the system declined that request.\par
 \end{reportpage}

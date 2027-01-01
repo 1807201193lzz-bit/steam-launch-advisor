@@ -2,7 +2,7 @@
 \pdfbookmark[0]{7.2 System reliability and operational risks}{sec27}
 \heading{7.2}{System reliability and operational risks}
 
-All 54 backend tests passed for the submitted code [6]. They cover missing inputs, a zero price, rejection, failed retrieval, scenario transfer and citation validation. Test doubles make failure cases repeatable. A recorded live run shows one successful path through external services.\par
+All 63 backend tests passed for local build 1.2.2 [6]. They cover missing inputs, a zero price, rejection, failed retrieval, scenario transfer and citation validation. Test doubles make failure cases repeatable. A recorded live run shows one successful path through external services.\par
 
 \par\begingroup\fontsize{10}{12}\selectfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.22}
 \begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.19\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.39\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.42\linewidth-2\tabcolsep\relax}}
@@ -20,11 +20,11 @@ Outdated evidence & A correct quotation from the December snapshot may describe 
 
 Approved plans reside in MongoDB. Pending approvals depend on an in-memory conversation checkpoint. A restart test should verify that recovery cannot create duplicate plans.\par
 
-The backend can fall back to memory when a persistent store is unavailable. This allows a session to continue but creates a risk of losing the user’s plan after shutdown. A visible storage indicator and a durable-write acknowledgement would help a user decide when to download a local copy.\par
+During a simulated database outage, prediction remained available. The backend buffered the request in memory and replayed it once when MongoDB recovered. The existing plan PDF was still downloadable. Buffered records remain vulnerable to a process restart before recovery.\par
 
 \subhead{What the final interface checks changed}
 
 The dashboard separates 90,144 games analysed from 58,999 training games. In frontend 1.2.1, English and Chinese browser sessions both displayed English calendars for the base game and scenarios A and B. Tests covered copying, resetting and leap-day input. The category mismatch on page 25 suggests a further change. Ask the developer to confirm inferred and missing features before scoring a free-text request.\par
-\subhead{A deployment check that failed}
-A future readiness check should query the vector index with a known passage and verify its source. If the index is unavailable, the interface should distinguish that outage from a genuine absence of evidence. This would have detected the retrieval failure on page 23 before the first user question.\par
+\subhead{Checking search readiness}
+The new \texttt{/ready} endpoint searches with a stored vector and checks for a result. It returned HTTP 503 during the outage and 200 after recovery. The sidebar displays search and storage status separately. A live question is still needed to verify Gemini access and answer quality.\par
 \end{reportpage}

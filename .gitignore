@@ -35,3 +35,15 @@ Thumbs.db
 
 # local editor / assistant settings
 .claude/
+
+# Local coursework deliverables and signed documents
+/SWE402_Final_Submission/
+/docs/*_SWE402_Cover.docx
+/docs/SWE402_LaTeX/main.log
+/docs/SWE402_LaTeX/main.pdf
+/SWE402_Assignment_modified.pdf
+/SWE402_*.mp3
+/SWE402_*.mp4
+/SWE402_*.pptx
+/backend/eval/results/generation_1.2.2.json
+/backend/eval/results/retrieval_1.2.2.json

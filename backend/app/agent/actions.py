@@ -192,7 +192,7 @@ def report_pdf(plan: dict[str, Any]) -> bytes:
     para(f"Created {plan['created_at'][:10]}  |  plan id {plan['id']}", 8)
     heading("Prediction")
     para(f"Success probability: {pred['success_probability']:.1%}, {OUTLOOK_LABELS[pred['risk_level']]} "
-         f"(2023 average {pred['recent_base_rate']:.1%}, success threshold {pred['decision_threshold']:.1%}). "
+         f"(2023 average {pred['recent_base_rate']:.1%}, success threshold {pred['decision_threshold']:.2%}). "
          f"{SUCCESS_DEFINITION.capitalize()}. Market segment: {pred['segment']['name']}.")
     if plan.get("notices"):
         heading("Please note", 11)
